@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Widget } from "@/components/ui/Widget";
+import { DonutChart } from "@/components/ui/DonutChart";
 import {
   accounts,
   recentTransactions,
@@ -22,6 +23,56 @@ function formatCurrency(amount: number, currency = "USD") {
 }
 
 export default function DashboardPage() {
+  const expenseTransactions = recentTransactions.filter(
+    (transaction) => transaction.type === "expense"
+  );
+
+  const categorySpending = expenseTransactions.reduce(
+    (acc, transaction) => {
+      const amount = Math.abs(transaction.amount);
+      acc[transaction.category] = (acc[transaction.category] ?? 0) + amount;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
+
+  const loansGivenTotal = activeLoans
+    .filter((loan) => loan.direction === "given")
+    .reduce((total, loan) => total + loan.amount, 0);
+
+  const spendingBreakdown = Object.entries(categorySpending).map(
+    ([label, amount]) => ({
+      label,
+      amount,
+    })
+  );
+
+  if (loansGivenTotal > 0) {
+    spendingBreakdown.push({ label: "Loans Given", amount: loansGivenTotal });
+  }
+
+  spendingBreakdown.sort((a, b) => b.amount - a.amount);
+
+  const totalSpending = spendingBreakdown.reduce(
+    (sum, item) => sum + item.amount,
+    0
+  );
+
+  const categoryColors: Record<string, string> = {
+    Groceries: "#f97316",
+    Utilities: "#6366f1",
+    Dining: "#ef4444",
+    "Loans Given": "#f59e0b",
+  };
+
+  const fallbackColors = ["#0f172a", "#334155", "#1d4ed8", "#0ea5e9", "#22c55e"];
+
+  const spendingChartData = spendingBreakdown.map((item, index) => ({
+    label: item.label,
+    value: item.amount,
+    color: categoryColors[item.label] ?? fallbackColors[index % fallbackColors.length],
+  }));
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
@@ -150,6 +201,51 @@ export default function DashboardPage() {
             </p>
           </div>
         </div>
+      </Widget>
+
+      <Widget title="Monthly Spending Breakdown">
+        {spendingChartData.length === 0 ? (
+          <p className="text-sm text-slate-500">No expenses recorded this month.</p>
+        ) : (
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+            <DonutChart data={spendingChartData} />
+            <div className="flex-1 space-y-4">
+              <div>
+                <p className="text-xs uppercase tracking-wide text-slate-400">Total Monthly Spending</p>
+                <p className="text-xl font-semibold text-slate-900">
+                  {formatCurrency(totalSpending)}
+                </p>
+              </div>
+              <ul className="flex flex-col gap-3 text-sm">
+                {spendingChartData.map((item) => {
+                  const percentage = totalSpending
+                    ? ((item.value / totalSpending) * 100).toFixed(1)
+                    : "0.0";
+
+                  return (
+                    <li key={item.label} className="flex flex-col gap-1">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="h-2 w-2 rounded-full"
+                            style={{ backgroundColor: item.color }}
+                          />
+                          <span className="font-medium text-slate-700">{item.label}</span>
+                        </div>
+                        <span className="font-semibold text-slate-900">
+                          {formatCurrency(item.value)}
+                        </span>
+                      </div>
+                      <span className="text-xs uppercase tracking-wide text-slate-400">
+                        {percentage}% of spending
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        )}
       </Widget>
     </div>
   );

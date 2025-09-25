@@ -32,7 +32,7 @@ export default function RootLayout({
         <div className="flex min-h-screen flex-col">
           <Header />
           <main className="flex-1">
-            <div className="mx-auto max-w-6xl px-6 py-8 sm:py-10">{children}</div>
+            <div className="mx-auto max-w-7xl px-6 py-8 sm:py-10">{children}</div>
           </main>
           <Footer />
         </div>
