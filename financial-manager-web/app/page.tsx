@@ -105,25 +105,7 @@ export default function DashboardPage() {
         </div>
       </Widget>
       <div className="grid gap-6 lg:grid-cols-3">
-        <Widget
-          title="My Accounts"
-          action={
-            <div className="flex gap-2">
-              <Link
-                href="/accounts#add-account"
-                className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
-              >
-                Add Account
-              </Link>
-              <Link
-                href="/transactions#new-transaction"
-                className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
-              >
-                New Transaction
-              </Link>
-            </div>
-          }
-        >
+        <Widget title="My Accounts">
           <ul className="flex flex-col gap-3">
             {accounts.map((account) => (
               <li key={account.id} className="flex items-center justify-between text-sm">
@@ -138,6 +120,20 @@ export default function DashboardPage() {
                 </p>
               </li>
             ))}
+                      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+            <Link
+              href="/accounts#add-account"
+              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+            >
+              Add Account
+            </Link>
+            <Link
+              href="/transactions#new-transaction"
+              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+            >
+              New Transaction
+            </Link>
+          </div>
           </ul>
         </Widget>
 
