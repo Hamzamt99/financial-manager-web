@@ -89,7 +89,21 @@ export default function DashboardPage() {
           View Reports
         </Link>
       </div>
-
+      <Widget title="Net Worth Overview">
+        <div className="rounded-3xl bg-slate-900 px-6 py-8 text-white">
+          <div className="space-y-4 text-center">
+            <p className="text-xs uppercase tracking-[0.35em] text-slate-300">
+              Current Net Worth
+            </p>
+            <p className="text-4xl font-semibold">
+              {formatCurrency(netWorthSummary.netWorth, netWorthSummary.currency)}
+            </p>
+            <p className="text-sm text-slate-300 text-center">
+              Monthly snapshot ready to be replaced with live data once the backend is connected.
+            </p>
+          </div>
+        </div>
+      </Widget>
       <div className="grid gap-6 lg:grid-cols-3">
         <Widget
           title="My Accounts"
@@ -179,30 +193,7 @@ export default function DashboardPage() {
           </ul>
         </Widget>
       </div>
-
-      <Widget title="Net Worth Overview">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl bg-slate-100 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">Assets</p>
-            <p className="text-lg font-semibold text-slate-900">
-              {formatCurrency(netWorthSummary.totalAssets, netWorthSummary.currency)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-slate-100 p-4">
-            <p className="text-xs uppercase tracking-wide text-slate-500">Liabilities</p>
-            <p className="text-lg font-semibold text-slate-900">
-              {formatCurrency(netWorthSummary.totalLiabilities, netWorthSummary.currency)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-slate-900 p-4 text-white">
-            <p className="text-xs uppercase tracking-wide text-slate-300">Current Net Worth</p>
-            <p className="text-lg font-semibold">
-              {formatCurrency(netWorthSummary.netWorth, netWorthSummary.currency)}
-            </p>
-          </div>
-        </div>
-      </Widget>
-
+      
       <Widget title="Monthly Spending Breakdown">
         {spendingChartData.length === 0 ? (
           <p className="text-sm text-slate-500">No expenses recorded this month.</p>
