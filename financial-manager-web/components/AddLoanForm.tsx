@@ -51,8 +51,6 @@ export default function AddLoanForm({ accounts }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const token = process.env.NEXT_PUBLIC_CLIENT_TOKEN || "";
-
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
   }
@@ -95,7 +93,7 @@ export default function AddLoanForm({ accounts }: Props) {
     };
 
     try {
-      await AddData<any>("/api/loans", payload, { token: token || undefined });
+      await AddData<any>("/api/loans", payload);
       setSuccess("Loan saved.");
       setForm({
         name: "",

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { logout } from "@/lib/api";
 
 const navItems = [
   { href: "/", label: "Dashboard" },
@@ -17,7 +18,11 @@ const navItems = [
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     setPortalTarget(document.body);
@@ -52,6 +57,32 @@ export function Header() {
 
   const toggleMenu = () => setIsMenuOpen((open) => !open);
   const closeMenu = () => setIsMenuOpen(false);
+  const openLogoutConfirm = () => {
+    setShowLogoutConfirm(true);
+    setLogoutError(null);
+    closeMenu();
+  };
+  const closeLogoutConfirm = () => {
+    if (isLoggingOut) return;
+    setShowLogoutConfirm(false);
+    setLogoutError(null);
+  };
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    setLogoutError(null);
+    try {
+      await logout();
+      setShowLogoutConfirm(false);
+      router.push("/login");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout failed:", error);
+      setLogoutError("Unable to log out. Please try again.");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
@@ -63,22 +94,31 @@ export function Header() {
         >
           Financial Manager
         </Link>
-        <nav className="hidden items-center gap-1 text-sm font-medium text-slate-600 md:flex">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-full px-3 py-1 transition-colors hover:bg-slate-100 hover:text-slate-900 ${
-                  isActive ? "bg-slate-900 text-white" : ""
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="hidden items-center gap-3 md:flex">
+          <nav className="flex items-center gap-1 text-sm font-medium text-slate-600">
+            {navItems.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rounded-full px-3 py-1 transition-colors hover:bg-slate-100 hover:text-slate-900 ${
+                    isActive ? "bg-slate-900 text-white" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <button
+            type="button"
+            onClick={openLogoutConfirm}
+            className="inline-flex items-center justify-center rounded-full border border-slate-200 px-3 py-1 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+          >
+            Log out
+          </button>
+        </div>
         <button
           type="button"
           className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 md:hidden"
@@ -172,7 +212,14 @@ export function Header() {
               })}
             </nav>
             <div className="border-t border-slate-200 px-5 py-4">
-              <p className="text-xs text-slate-400">
+              <button
+                type="button"
+                onClick={openLogoutConfirm}
+                className="flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
+              >
+                Log out
+              </button>
+              <p className="mt-3 text-xs text-slate-400">
                 Future backend endpoints will power these views.
               </p>
             </div>
@@ -180,6 +227,53 @@ export function Header() {
         </div>,
         portalTarget
       )}
+      {portalTarget && showLogoutConfirm
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/55 px-4"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="logout-dialog-title"
+              onClick={closeLogoutConfirm}
+            >
+              <div
+                className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="space-y-2">
+                  <h2 id="logout-dialog-title" className="text-lg font-semibold text-slate-900">
+                    Sign out?
+                  </h2>
+                  <p className="text-sm text-slate-600">
+                    You&apos;ll need to sign in again to manage your finances. Are you sure you want to log out?
+                  </p>
+                  {logoutError ? (
+                    <p className="text-sm text-rose-600">{logoutError}</p>
+                  ) : null}
+                </div>
+                <div className="mt-6 flex items-center justify-end gap-3">
+                  <button
+                    type="button"
+                    onClick={closeLogoutConfirm}
+                    className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100"
+                    disabled={isLoggingOut}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmLogout}
+                    className="inline-flex items-center justify-center rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 disabled:opacity-70"
+                    disabled={isLoggingOut}
+                  >
+                    {isLoggingOut ? "Signing out…" : "Log out"}
+                  </button>
+                </div>
+              </div>
+            </div>,
+            portalTarget
+          )
+        : null}
     </header>
   );
 }

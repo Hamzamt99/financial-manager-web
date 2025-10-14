@@ -1,3 +1,82 @@
+const DEFAULT_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8081";
+const AUTH_COOKIE_NAME = "fm-auth-token";
+const DEFAULT_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+function resolveUrl(endpoint: string, baseUrl: string = DEFAULT_BASE_URL) {
+  if (endpoint.startsWith("http")) return endpoint;
+  return `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+}
+
+function readCookieFromDocument(name: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const pattern = new RegExp(`(?:^|; )${name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, "\\$&")}=([^;]*)`);
+  const match = document.cookie.match(pattern);
+  return match ? decodeURIComponent(match[1]) : undefined;
+}
+
+async function getAuthTokenFromCookies(): Promise<string | undefined> {
+  if (typeof window !== "undefined") {
+    return readCookieFromDocument(AUTH_COOKIE_NAME);
+  }
+
+  try {
+    const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
+    return cookieStore.get(AUTH_COOKIE_NAME)?.value;
+  } catch {
+    return undefined;
+  }
+}
+
+async function setAuthTokenCookie(token: string, maxAgeSeconds = DEFAULT_COOKIE_MAX_AGE_SECONDS) {
+  if (typeof window !== "undefined") {
+    document.cookie = `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax`;
+    return;
+  }
+
+  try {
+    const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
+    cookieStore.set({
+      name: AUTH_COOKIE_NAME,
+      value: token,
+      maxAge: maxAgeSeconds,
+      path: "/",
+      sameSite: "lax",
+      httpOnly: false,
+    });
+  } catch (error) {
+    console.warn("Unable to persist auth token on the server:", error);
+  }
+}
+
+export async function getAuthToken() {
+  return getAuthTokenFromCookies();
+}
+
+async function clearAuthTokenCookie() {
+  if (typeof window !== "undefined") {
+    document.cookie = `${AUTH_COOKIE_NAME}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; SameSite=Lax`;
+    return;
+  }
+
+  try {
+    const { cookies } = await import("next/headers");
+    const cookieStore = await cookies();
+    cookieStore.set({
+      name: AUTH_COOKIE_NAME,
+      value: "",
+      path: "/",
+      maxAge: 0,
+      expires: new Date(0),
+      sameSite: "lax",
+      httpOnly: false,
+    });
+  } catch (error) {
+    console.warn("Unable to clear auth token on the server:", error);
+  }
+}
+
 type FetchFallbackOptions = RequestInit & {
   suppressWarnings?: boolean;
 };
@@ -8,19 +87,19 @@ export async function fetchWithFallback<T>(
   options: FetchFallbackOptions = {}
 ): Promise<T> {
   const { suppressWarnings, ...fetchOptions } = options;
-  const baseUrl = "http://localhost:8081";
-  const url = endpoint.startsWith("http")
-    ? endpoint
-    : `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
-    
+  const url = resolveUrl(endpoint);
 
   try {
+    const headers = new Headers(fetchOptions.headers ?? {});
+    const token = await getAuthTokenFromCookies();
+    if (token && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${token}`);
+    }
+
     const response = await fetch(url, {
       ...fetchOptions,
       cache: "no-store",
-      headers: {
-        'Authorization': `Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjEsImF1dGhvcml0aWVzIjpbeyJhdXRob3JpdHkiOiJST0xFX0FETUlOIn1dLCJzdWIiOiJhZG1pbiIsImlhdCI6MTc2MDQ0MzI3MCwiZXhwIjoxNzYwNTI5NjcwfQ.ulp_KRKkkXpu3Qd9oPSnDyLa-qnLb85wBFNKnUra-3U`,  
-      }
+      headers,
     });
 
     if (!response.ok) {
@@ -41,7 +120,7 @@ export async function fetchWithFallback<T>(
 export type AddDataOptions = RequestInit & {
   /**
    * Optional bearer token to attach to the Authorization header.
-   * If omitted, no Authorization header is added.
+   * If omitted, the token stored in cookies will be used when available.
    */
   token?: string;
   /**
@@ -57,21 +136,17 @@ export async function AddData<T>(
   options: AddDataOptions = {}
 ): Promise<T | undefined> {
   const { token, suppressErrors, ...fetchOptions } = options;
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8081";
-  const url = endpoint.startsWith("http")
-    ? endpoint
-    : `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
+  const url = resolveUrl(endpoint);
 
   try {
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      ...(fetchOptions.headers ? (fetchOptions.headers as Record<string, string>) : {}),
-    };
+    const headers = new Headers(fetchOptions.headers ?? {});
+    if (!headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
 
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }else{
-      headers["Authorization"] = `Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOjEsImF1dGhvcml0aWVzIjpbeyJhdXRob3JpdHkiOiJST0xFX0FETUlOIn1dLCJzdWIiOiJhZG1pbiIsImlhdCI6MTc2MDQ0MzI3MCwiZXhwIjoxNzYwNTI5NjcwfQ.ulp_KRKkkXpu3Qd9oPSnDyLa-qnLb85wBFNKnUra-3U`;
+    const finalToken = token ?? (await getAuthTokenFromCookies());
+    if (finalToken && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${finalToken}`);
     }
 
     const response = await fetch(url, {
@@ -82,22 +157,18 @@ export async function AddData<T>(
       cache: "no-store",
     });
 
-    // Throw with useful info for non-2xx responses
     if (!response.ok) {
       const text = await response.text().catch(() => "");
       const err = new Error(
         `Request failed: ${response.status} ${response.statusText}${text ? ` - ${text}` : ""}`
       );
-      // attach extra info
       (err as any).status = response.status;
       (err as any).body = text;
       throw err;
     }
 
-    // If there's no content (204), return undefined
     if (response.status === 204) return undefined;
 
-    // Try parse JSON — if parse fails, throw
     const data = (await response.json()) as T;
     return data;
   } catch (error) {
@@ -109,4 +180,101 @@ export async function AddData<T>(
   }
 }
 
+type LoginPayload = {
+  username: string;
+  password: string;
+};
 
+type RegisterPayload = {
+  username: string;
+  email: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+};
+
+function extractTokenFromResponse(data: any): string | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  if (typeof data.token === "string") return data.token;
+  if (typeof data.accessToken === "string") return data.accessToken;
+  if (typeof data.jwt === "string") return data.jwt;
+  if (typeof data.authenticationToken === "string") return data.authenticationToken;
+
+  const nestedKey = ["data", "result", "payload"].find(
+    (key) => data[key] && typeof data[key] === "object"
+  );
+  if (nestedKey) {
+    return extractTokenFromResponse(data[nestedKey]);
+  }
+
+  return undefined;
+}
+
+async function postJson<T>(endpoint: string, body: unknown): Promise<T> {
+  const url = resolveUrl(endpoint);
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+
+  const text = await response.text().catch(() => "");
+  const parseJson = () => {
+    try {
+      return text ? (JSON.parse(text) as T) : ({} as T);
+    } catch (error) {
+      throw new Error(`Failed to parse JSON response from ${endpoint}: ${(error as Error).message}`);
+    }
+  };
+
+  if (!response.ok) {
+    const errorPayload = text || response.statusText;
+    throw new Error(`Request failed: ${response.status} ${errorPayload}`);
+  }
+
+  return parseJson();
+}
+
+export async function login(payload: LoginPayload) {
+  const data = await postJson<any>("/api/auth/login", payload);
+  const token = extractTokenFromResponse(data);
+  if (!token) {
+    throw new Error("Login succeeded but no token was returned by the server.");
+  }
+  await setAuthTokenCookie(token);
+  return data;
+}
+
+export async function register(payload: RegisterPayload) {
+  const data = await postJson<any>("/api/auth/register", payload);
+  const token = extractTokenFromResponse(data);
+  if (token) {
+    await setAuthTokenCookie(token);
+  }
+  return data;
+}
+
+export async function logout() {
+  try {
+    const response = await fetch(resolveUrl("/api/auth/logout"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok && response.status !== 404) {
+      console.warn(`Logout endpoint responded with ${response.status}: ${response.statusText}`);
+    }
+  } catch (error) {
+    console.warn("Logout request failed:", error);
+  } finally {
+    await clearAuthTokenCookie();
+  }
+}
+
+export const authTokenCookieName = AUTH_COOKIE_NAME;

@@ -23,9 +23,6 @@ export default function AddAccountForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  // preferably read token from secure place (cookie/session) — example uses env fallback
-  const token = process.env.NEXT_PUBLIC_CLIENT_TOKEN || ""; // better to obtain server-side or via auth flow
-
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
   }
@@ -51,9 +48,7 @@ export default function AddAccountForm() {
 
     try {
       // generic POST that returns the created account typed as `any` (or better strongly-type with your Account type)
-      const created = await AddData<any>("/api/accounts", payload, {
-        token: token || undefined,
-      });
+      const created = await AddData<any>("/api/accounts", payload);
 
       // If API returns the created resource, created will be truthy.
       setSuccess("Account created successfully.");

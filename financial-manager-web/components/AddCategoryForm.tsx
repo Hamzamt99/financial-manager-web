@@ -17,8 +17,6 @@ export default function AddCategoryForm() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const token = process.env.NEXT_PUBLIC_CLIENT_TOKEN || "";
-
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
   }
@@ -47,7 +45,7 @@ export default function AddCategoryForm() {
     };
 
     try {
-      await AddData<any>("/api/categories", payload, { token: token || undefined });
+      await AddData<any>("/api/categories", payload);
       setSuccess("Category created.");
       setForm({ name: "", type: "", description: "" });
       // refresh server-side data (re-run server fetch)
@@ -97,17 +95,17 @@ export default function AddCategoryForm() {
         </select>
       </div>
 
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <label htmlFor="description" className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Description
         </label>
         <input
           id="description"
           name="description"
-          value={form.name}
+          value={form.description}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-          placeholder="e.g. Subscriptions"
+          placeholder="e.g. Recurring bills"
           required
         />
       </div>

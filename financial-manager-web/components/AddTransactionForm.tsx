@@ -61,8 +61,6 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const token = process.env.NEXT_PUBLIC_CLIENT_TOKEN || "";
-
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
   }
@@ -104,7 +102,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
     };
 
     try {
-      await AddData<any>("/api/transactions", payload, { token: token || undefined });
+      await AddData<any>("/api/transactions", payload);
       setSuccess("Transaction saved.");
       setForm({
         type: "EXPENSE",
