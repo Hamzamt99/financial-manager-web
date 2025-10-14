@@ -54,7 +54,7 @@ export type Loan = {
   id: string;
   name: string;
   direction: "given" | "received";
-  counterparty: string;
+  personName: string;
   accountName: string;
   amount: number;
   currency: string;
@@ -69,12 +69,12 @@ export type LoanContent = {
   id: string;
   name: string;
   direction: "given" | "received";
-  counterparty: string;
+  personName: string;
   accountName: string;
   amount: number;
   currency: string;
   startDate: string;
-  dueDate?: string;
+  dueDate: string;
 }
 
 export type MonthlyReport = {
@@ -226,7 +226,7 @@ export const activeLoans: Loan[] = [
     id: "loan-1",
     name: "Car Loan",
     direction: "received",
-    counterparty: "Sunrise Bank",
+    personName: "Sunrise Bank",
     accountName: "Primary Checking",
     amount: 12500,
     currency: "USD",
@@ -236,7 +236,7 @@ export const activeLoans: Loan[] = [
     id: "loan-2",
     name: "Family Support",
     direction: "given",
-    counterparty: "John Doe",
+    personName: "John Doe",
     accountName: "Primary Checking",
     amount: 1500,
     currency: "USD",
@@ -262,21 +262,23 @@ export const activeLoansPage: LoanPage = {
     id: "loan-1",
     name: "Car Loan",
     direction: "received",
-    counterparty: "Sunrise Bank",
+    personName: "Sunrise Bank",
     accountName: "Primary Checking",
     amount: 12500,
     currency: "USD",
-    startDate: "2023-05-01"
+    startDate: "2023-05-01",
+    dueDate: "2026-05-01"
   },
   {
     id: "loan-2",
     name: "Family Support",
     direction: "given",
-    counterparty: "John Doe",
+    personName: "John Doe",
     accountName: "Primary Checking",
     amount: 1500,
     currency: "USD",
-    startDate: "2024-02-10"
+    startDate: "2024-02-10",
+    dueDate: "2024-12-10"
   }
 ]
 }

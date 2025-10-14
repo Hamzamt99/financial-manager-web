@@ -22,13 +22,10 @@ export default async function LoansPage() {
     fallbackLoans
   );
 
-    const accountsData = await fetchWithFallback<Account[]>(
+  const accountsData = await fetchWithFallback<Account[]>(
     "/api/accounts",
     fallbackAccounts
   );
-
-  console.log(loansData);
-  
       
   return (
     <div className="flex flex-col gap-8">
@@ -48,7 +45,7 @@ export default async function LoansPage() {
                   <div>
                     <p className="font-semibold text-slate-800">{loan.name}</p>
                     <p className="text-xs text-slate-400">
-                      {loan.direction === "received" ? "Borrowed from" : "Given to"} {loan.counterparty}
+                      {loan.direction === "received" ? "Borrowed from" : "Given to"} {loan.personName}
                     </p>
                     <p className="text-xs text-slate-400">Account: {loan.accountName}</p>
                   </div>
@@ -68,6 +65,14 @@ export default async function LoansPage() {
                   </p>
                   <p className="text-xs text-slate-400">
                     Start Date: {new Date(loan.startDate).toLocaleDateString()}
+                  </p>
+                </div>
+                  <div className="mt-3 flex items-center justify-between">
+                  <p className="text-lg font-semibold text-slate-900">
+                    {formatCurrency(loan.amount, loan.currency)}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Due Date: {new Date(loan.dueDate).toLocaleDateString()}
                   </p>
                 </div>
               </li>
