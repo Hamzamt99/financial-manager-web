@@ -240,7 +240,7 @@ export default async function DashboardPage() {
                 <div>
                   <p className="font-medium text-slate-800">{loan.name}</p>
                   <p className="text-xs text-slate-400">
-                    {loan.direction === "received" ? "Borrowed from" : "Lent to"} {loan.counterparty}
+                    {loan.direction === "received" ? "Borrowed from" : "Lent to"} {loan.personName}
                   </p>
                   <p className="text-xs text-slate-400">Account: {loan.accountName}</p>
                 </div>
