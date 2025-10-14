@@ -1,5 +1,10 @@
 import { Widget } from "@/components/ui/Widget";
-import { monthlyReports } from "@/data/staticData";
+import { monthlyReports as fallbackReportsArray } from "@/data/staticData";
+import type { MonthlyReport, MonthlyReportPage } from "@/data/staticData";
+import { fetchWithFallback } from "@/lib/api";
+import {
+  monthlyReportsPage as fallbackReports,
+} from "@/data/staticData";
 
 const formatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -7,8 +12,17 @@ const formatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
-export default function ReportsPage() {
-  const latestReport = monthlyReports[0];
+export default async function ReportsPage() {
+  const reportsData = await fetchWithFallback<MonthlyReportPage>(
+    "/api/reports/monthly?start=2025-01&end=2025-12",
+     fallbackReports
+  );
+
+  const reports = reportsData?.reports && reportsData.reports.length > 0
+    ? reportsData.reports
+    : fallbackReportsArray;
+
+  const latestReport: MonthlyReport | undefined = reports.length > 0 ? reports[reports.length - 1] : undefined;
 
   return (
     <div className="flex flex-col gap-8">
@@ -49,22 +63,15 @@ export default function ReportsPage() {
           <table className="min-w-full divide-y divide-slate-200 text-sm">
             <thead className="bg-slate-100 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
               <tr>
-                <th scope="col" className="px-4 py-3">
-                  Month
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Income
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Expenses
-                </th>
-                <th scope="col" className="px-4 py-3">
-                  Savings
-                </th>
+                <th scope="col" className="px-4 py-3">Month</th>
+                <th scope="col" className="px-4 py-3">Income</th>
+                <th scope="col" className="px-4 py-3">Expenses</th>
+                <th scope="col" className="px-4 py-3">Savings</th>
               </tr>
             </thead>
+
             <tbody className="divide-y divide-slate-100 bg-white">
-              {monthlyReports.map((report) => (
+              {reports.map((report) => (
                 <tr key={report.id}>
                   <td className="px-4 py-3 font-medium text-slate-800">{report.month}</td>
                   <td className="px-4 py-3 text-emerald-600">{formatter.format(report.income)}</td>

@@ -2,17 +2,38 @@ import Link from "next/link";
 import { Widget } from "@/components/ui/Widget";
 import { DonutChart } from "@/components/ui/DonutChart";
 import {
-  accounts,
-  recentTransactions,
-  activeLoans,
-  netWorthSummary,
+  accounts as fallbackAccounts,
+  recentTransactions as fallbackTransactions,
+  activeLoans as fallbackLoans,
+  netWorthSummary as fallbackNetWorthSummary,
 } from "@/data/staticData";
+import { fetchWithFallback } from "@/lib/api";
 
-const formatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 2,
-});
+type DashboardResponse = {
+  netWorth: {
+    current: number;
+    currency: string;
+    lastUpdated?: string;
+    [key: string]: unknown;
+  };
+  accounts: typeof fallbackAccounts;
+  recentTransactions: typeof fallbackTransactions;
+  activeLoans: typeof fallbackLoans;
+  monthlySpending?: {
+    month: string;
+    currency: string;
+    breakdown: { label: string; amount: number }[];
+  };
+};
+
+const categoryColors: Record<string, string> = {
+  Groceries: "#f97316",
+  Utilities: "#6366f1",
+  Dining: "#ef4444",
+  "Loans Given": "#f59e0b",
+};
+
+const fallbackColors = ["#0f172a", "#334155", "#1d4ed8", "#0ea5e9", "#22c55e"];
 
 function formatCurrency(amount: number, currency = "USD") {
   return new Intl.NumberFormat("en-US", {
@@ -22,8 +43,11 @@ function formatCurrency(amount: number, currency = "USD") {
   }).format(amount);
 }
 
-export default function DashboardPage() {
-  const expenseTransactions = recentTransactions.filter(
+function buildSpendingBreakdown(
+  transactions: typeof fallbackTransactions,
+  loans: typeof fallbackLoans
+) {
+  const expenseTransactions = transactions.filter(
     (transaction) => transaction.type === "expense"
   );
 
@@ -36,41 +60,80 @@ export default function DashboardPage() {
     {} as Record<string, number>
   );
 
-  const loansGivenTotal = activeLoans
+  const loansGivenTotal = loans
     .filter((loan) => loan.direction === "given")
     .reduce((total, loan) => total + loan.amount, 0);
 
-  const spendingBreakdown = Object.entries(categorySpending).map(
-    ([label, amount]) => ({
-      label,
-      amount,
-    })
-  );
+  const breakdown = Object.entries(categorySpending).map(([label, amount]) => ({
+    label,
+    amount,
+  }));
 
   if (loansGivenTotal > 0) {
-    spendingBreakdown.push({ label: "Loans Given", amount: loansGivenTotal });
+    breakdown.push({ label: "Loans Given", amount: loansGivenTotal });
   }
 
-  spendingBreakdown.sort((a, b) => b.amount - a.amount);
+  breakdown.sort((a, b) => b.amount - a.amount);
+  return breakdown;
+}
 
-  const totalSpending = spendingBreakdown.reduce(
+const fallbackDashboardData: DashboardResponse = {
+  netWorth: {
+    current: fallbackNetWorthSummary.netWorth,
+    currency: fallbackNetWorthSummary.currency,
+    lastUpdated: new Date().toISOString(),
+    totalAssets: fallbackNetWorthSummary.totalAssets,
+    totalLiabilities: fallbackNetWorthSummary.totalLiabilities,
+  },
+  accounts: fallbackAccounts,
+  recentTransactions: fallbackTransactions,
+  activeLoans: fallbackLoans,
+  monthlySpending: {
+    month: new Date().toISOString().slice(0, 7),
+    currency: fallbackNetWorthSummary.currency,
+    breakdown: buildSpendingBreakdown(fallbackTransactions, fallbackLoans),
+  },
+};
+
+export default async function DashboardPage() {
+  const dashboardData = await fetchWithFallback<DashboardResponse>(
+    "/api/dashboard",
+    fallbackDashboardData
+  );
+
+  const netWorth = dashboardData.netWorth ?? fallbackDashboardData.netWorth;
+  const netWorthCurrency = netWorth.currency ?? "USD";
+
+  const accounts = (dashboardData.accounts?.length
+    ? dashboardData.accounts
+    : fallbackDashboardData.accounts) ?? fallbackDashboardData.accounts;
+
+  const recentTransactions = (dashboardData.recentTransactions?.length
+    ? dashboardData.recentTransactions
+    : fallbackDashboardData.recentTransactions) ?? fallbackDashboardData.recentTransactions;
+
+  const activeLoans = (dashboardData.activeLoans?.length
+    ? dashboardData.activeLoans
+    : fallbackDashboardData.activeLoans) ?? fallbackDashboardData.activeLoans;
+
+  const spendingBreakdownSource =
+    dashboardData.monthlySpending?.breakdown?.length
+      ? dashboardData.monthlySpending.breakdown
+      : buildSpendingBreakdown(recentTransactions, activeLoans);
+
+  const spendingCurrency =
+    dashboardData.monthlySpending?.currency ?? netWorthCurrency;
+
+  const totalSpending = spendingBreakdownSource.reduce(
     (sum, item) => sum + item.amount,
     0
   );
 
-  const categoryColors: Record<string, string> = {
-    Groceries: "#f97316",
-    Utilities: "#6366f1",
-    Dining: "#ef4444",
-    "Loans Given": "#f59e0b",
-  };
-
-  const fallbackColors = ["#0f172a", "#334155", "#1d4ed8", "#0ea5e9", "#22c55e"];
-
-  const spendingChartData = spendingBreakdown.map((item, index) => ({
+  const spendingChartData = spendingBreakdownSource.map((item, index) => ({
     label: item.label,
     value: item.amount,
-    color: categoryColors[item.label] ?? fallbackColors[index % fallbackColors.length],
+    color:
+      categoryColors[item.label] ?? fallbackColors[index % fallbackColors.length],
   }));
 
   return (
@@ -89,6 +152,7 @@ export default function DashboardPage() {
           View Reports
         </Link>
       </div>
+
       <Widget title="Net Worth Overview">
         <div className="rounded-3xl bg-slate-900 px-6 py-8 text-white">
           <div className="space-y-4 text-center">
@@ -96,7 +160,7 @@ export default function DashboardPage() {
               Current Net Worth
             </p>
             <p className="text-4xl font-semibold">
-              {formatCurrency(netWorthSummary.netWorth, netWorthSummary.currency)}
+              {formatCurrency(netWorth.current, netWorthCurrency)}
             </p>
             <p className="text-sm text-slate-300 text-center">
               Monthly snapshot ready to be replaced with live data once the backend is connected.
@@ -104,6 +168,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </Widget>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <Widget title="My Accounts">
           <ul className="flex flex-col gap-3">
@@ -116,11 +181,12 @@ export default function DashboardPage() {
                   </p>
                 </div>
                 <p className="font-semibold text-slate-900">
-                  {formatCurrency(account.balance, account.currency)}
+                  {formatCurrency(account.balance, account.currency ?? netWorthCurrency)}
                 </p>
               </li>
             ))}
-                      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
+          </ul>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
             <Link
               href="/accounts#add-account"
               className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
@@ -134,7 +200,6 @@ export default function DashboardPage() {
               New Transaction
             </Link>
           </div>
-          </ul>
         </Widget>
 
         <Widget title="Recent Transactions">
@@ -152,12 +217,15 @@ export default function DashboardPage() {
                       {transaction.description} · {transaction.accountName}
                     </p>
                     <p className="text-xs text-slate-400">
-                      {new Date(transaction.date).toLocaleDateString()}
+                      {new Date(transaction.transactionDate).toLocaleDateString()}
                     </p>
                   </div>
                   <p className={`font-semibold ${amountClass}`}>
                     {amountPrefix}
-                    {formatter.format(Math.abs(transaction.amount))}
+                    {formatCurrency(
+                      Math.abs(transaction.amount),
+                      transaction.currency ?? netWorthCurrency
+                    )}
                   </p>
                 </li>
               );
@@ -178,7 +246,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="text-right">
                   <p className="font-semibold text-slate-900">
-                    {formatCurrency(loan.amount, loan.currency)}
+                    {formatCurrency(loan.amount, loan.currency ?? netWorthCurrency)}
                   </p>
                   <p className="text-[11px] text-slate-400">
                     Since {new Date(loan.startDate).toLocaleDateString()}
@@ -189,7 +257,7 @@ export default function DashboardPage() {
           </ul>
         </Widget>
       </div>
-      
+
       <Widget title="Monthly Spending Breakdown">
         {spendingChartData.length === 0 ? (
           <p className="text-sm text-slate-500">No expenses recorded this month.</p>
@@ -198,9 +266,11 @@ export default function DashboardPage() {
             <DonutChart data={spendingChartData} />
             <div className="flex-1 space-y-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-slate-400">Total Monthly Spending</p>
+                <p className="text-xs uppercase tracking-wide text-slate-400">
+                  Total Monthly Spending
+                </p>
                 <p className="text-xl font-semibold text-slate-900">
-                  {formatCurrency(totalSpending)}
+                  {formatCurrency(totalSpending, spendingCurrency)}
                 </p>
               </div>
               <ul className="flex flex-col gap-3 text-sm">
@@ -220,7 +290,7 @@ export default function DashboardPage() {
                           <span className="font-medium text-slate-700">{item.label}</span>
                         </div>
                         <span className="font-semibold text-slate-900">
-                          {formatCurrency(item.value)}
+                          {formatCurrency(item.value, spendingCurrency)}
                         </span>
                       </div>
                       <span className="text-xs uppercase tracking-wide text-slate-400">

@@ -1,0 +1,151 @@
+"use client";
+
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { AddData } from "@/lib/api";
+
+type FormState = {
+  name: string;
+  type: string;
+  initialBalance: string;
+  currency: string;
+};
+
+export default function AddAccountForm() {
+  const router = useRouter();
+  const [form, setForm] = useState<FormState>({
+    name: "",
+    type: "WALLET",
+    initialBalance: "0.00",
+    currency: "USD",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+
+  // preferably read token from secure place (cookie/session) — example uses env fallback
+  const token = process.env.NEXT_PUBLIC_CLIENT_TOKEN || ""; // better to obtain server-side or via auth flow
+
+  function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
+  }
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    if (!form.name.trim()) {
+      setError("Account name is required.");
+      return;
+    }
+
+    setLoading(true);
+
+    const payload = {
+      name: form.name.trim(),
+      type: form.type,
+      initialBalance: parseFloat(form.initialBalance || "0"),
+      currency: form.currency || "USD",
+    };
+
+    try {
+      // generic POST that returns the created account typed as `any` (or better strongly-type with your Account type)
+      const created = await AddData<any>("/api/accounts", payload, {
+        token: token || undefined,
+      });
+
+      // If API returns the created resource, created will be truthy.
+      setSuccess("Account created successfully.");
+      setForm({ name: "", type: "WALLET", initialBalance: "0.00", currency: "USD" });
+
+      // Refresh to re-run server component fetch
+      router.refresh();
+    } catch (err: any) {
+      console.error("Create account failed:", err);
+      setError(err?.message ?? "Failed to create account.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="add-account">
+      <div className="flex flex-col gap-1">
+        <label htmlFor="account-name" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Account Name
+        </label>
+        <input
+          id="account-name"
+          name="name"
+          value={form.name}
+          onChange={onChange}
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          placeholder="e.g. Emergency Fund"
+          required
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="account-type" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Account Type
+        </label>
+        <select
+          id="account-type"
+          name="type"
+          value={form.type}
+          onChange={onChange}
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+        >
+          <option value="WALLET">Wallet / Cash</option>
+          <option value="SAVINGS">Savings</option>
+          <option value="INVESTMENT">Investment</option>
+          <option value="CREDIT">Credit</option>
+        </select>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="initial-balance" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Initial Balance
+        </label>
+        <input
+          id="initial-balance"
+          name="initialBalance"
+          type="number"
+          step="0.01"
+          value={form.initialBalance}
+          onChange={onChange}
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          placeholder="0.00"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="currency" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Currency
+        </label>
+        <input
+          id="currency"
+          name="currency"
+          value={form.currency}
+          onChange={onChange}
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          placeholder="USD"
+        />
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={loading}
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+        >
+          {loading ? "Saving…" : "Save Account"}
+        </button>
+
+        {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
+        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+      </div>
+    </form>
+  );
+}
