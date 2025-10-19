@@ -62,20 +62,35 @@ export type Loan = {
 };
 
 export type LoanPage = {
-content: LoanContent[];
+  content: LoanDto[];
 };
 
-export type LoanContent = {
-  id: string;
-  name: string;
-  direction: "given" | "received";
+export type LoanDto = {
+  id: number | string;
   personName: string;
-  accountName: string;
-  amount: number;
-  currency: string;
-  startDate: string;
-  dueDate: string;
-}
+  phoneNumber?: string | null;
+  email?: string | null;
+  loanType: string;                   
+  principalAmount: number;              
+  interestRate?: number | null;
+  totalAmount?: number | null;
+  paidAmount?: number | null;
+  remainingAmount?: number | null;
+  loanDate: string;                   
+  dueDate?: string | null;
+  lastPaymentDate?: string | null;
+  status?: string | null;               
+  description?: string | null;
+  notes?: string | null;
+  accountId: number;
+  accountName?: string | null;
+  isUrgent?: boolean | null;
+  reminderEnabled?: boolean | null;
+  nextReminderDate?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+};
+
 
 export type MonthlyReport = {
   id: string;
@@ -255,33 +270,61 @@ export const netWorthSummary = {
   currency: "USD"
 };
 
-
 export const activeLoansPage: LoanPage = {
   content: [
-  {
-    id: "loan-1",
-    name: "Car Loan",
-    direction: "received",
-    personName: "Sunrise Bank",
-    accountName: "Primary Checking",
-    amount: 12500,
-    currency: "USD",
-    startDate: "2023-05-01",
-    dueDate: "2026-05-01"
-  },
-  {
-    id: "loan-2",
-    name: "Family Support",
-    direction: "given",
-    personName: "John Doe",
-    accountName: "Primary Checking",
-    amount: 1500,
-    currency: "USD",
-    startDate: "2024-02-10",
-    dueDate: "2024-12-10"
-  }
-]
-}
+    {
+      id: "loan-1",
+      personName: "Sunrise Bank",
+      phoneNumber: null,
+      email: null,
+      loanType: "RECEIVED",
+      principalAmount: 12500,
+      interestRate: null,
+      totalAmount: null,
+      paidAmount: null,
+      remainingAmount: null,
+      loanDate: "2023-05-01T00:00:00",
+      dueDate: "2026-05-01T00:00:00",
+      lastPaymentDate: null,
+      status: "ACTIVE",
+      description: "Car loan from Sunrise Bank",
+      notes: null,
+      accountId: 1,
+      accountName: "Primary Checking",
+      isUrgent: false,
+      reminderEnabled: true,
+      nextReminderDate: null,
+      createdAt: "2023-05-01T00:00:00",
+      updatedAt: "2023-05-01T00:00:00"
+    },
+    {
+      id: "loan-2",
+      personName: "John Doe",
+      phoneNumber: null,
+      email: null,
+      loanType: "GIVEN",
+      principalAmount: 1500,
+      interestRate: null,
+      totalAmount: null,
+      paidAmount: null,
+      remainingAmount: null,
+      loanDate: "2024-02-10T00:00:00",
+      dueDate: "2024-12-10T00:00:00",
+      lastPaymentDate: null,
+      status: "ACTIVE",
+      description: "Short-term family support loan",
+      notes: null,
+      accountId: 1,
+      accountName: "Primary Checking",
+      isUrgent: false,
+      reminderEnabled: false,
+      nextReminderDate: null,
+      createdAt: "2024-02-10T00:00:00",
+      updatedAt: "2024-02-10T00:00:00"
+    }
+  ]
+};
+
 
 export const monthlyReportsPage: MonthlyReportPage = {
  reports: [{ id: "report-2024-09", month: "September 2024", income: 5400, expenses: 3680, savings: 1720 }],

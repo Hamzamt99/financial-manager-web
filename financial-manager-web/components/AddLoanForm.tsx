@@ -10,12 +10,14 @@ type Props = {
 };
 
 type FormState = {
-  name: string;
-  direction: "given" | "received" | "";
-  amount: string;
+  personName: string;
+  loanType: string; // Adjust options to match your Loan.LoanType enum
+  principalAmount: string;
   accountId: string;
-  startDate: string;
+  loanDate: string;
   dueDate: string;
+  email: string;
+  phoneNumber: string;
 };
 
 function pad(n: number) {
@@ -40,12 +42,14 @@ function toLocalYYYYMMDDTHHMMSS(input: string | Date) {
 export default function AddLoanForm({ accounts }: Props) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>({
-    name: "",
-    direction: "",
-    amount: "0.00",
-    accountId: "",
-    startDate: toLocalDateTimeInputValue(new Date()),
+    personName: "",
+    loanType: "",            // REQUIRED (enum)
+    principalAmount: "0.00", // REQUIRED
+    accountId: "",           // REQUIRED
+    loanDate: toLocalDateTimeInputValue(new Date()), // REQUIRED
     dueDate: "",
+    email: "",
+    phoneNumber: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,18 +64,18 @@ export default function AddLoanForm({ accounts }: Props) {
     setError(null);
     setSuccess(null);
 
-    if (!form.name.trim()) {
-      setError("Loan name is required.");
+    if (!form.personName.trim()) {
+      setError("Person name is required.");
       return;
     }
-    if (!form.direction) {
-      setError("Direction is required.");
+    if (!form.loanType) {
+      setError("Loan type is required.");
       return;
     }
 
-    const amount = parseFloat(form.amount || "0");
-    if (Number.isNaN(amount) || amount <= 0) {
-      setError("Amount must be a positive number.");
+    const principal = parseFloat(form.principalAmount || "0");
+    if (Number.isNaN(principal) || principal <= 0) {
+      setError("Principal amount must be a positive number.");
       return;
     }
     if (!form.accountId) {
@@ -79,29 +83,40 @@ export default function AddLoanForm({ accounts }: Props) {
       return;
     }
 
+    const formattedLoanDate = toLocalYYYYMMDDTHHMMSS(form.loanDate);
+    if (!formattedLoanDate) {
+      setError("Loan date is invalid.");
+      return;
+    }
+    const formattedDueDate = form.dueDate
+      ? toLocalYYYYMMDDTHHMMSS(form.dueDate)
+      : null;
+
     setLoading(true);
-
-    // Format startDate to local YYYY-MM-DDTHH:mm:ss
-    const formattedStartDate = toLocalYYYYMMDDTHHMMSS(form.startDate);
-
-    const payload = {
-      name: form.name.trim(),
-      direction: form.direction,
-      amount: amount,
-      accountId: Number(form.accountId),
-      startDate: formattedStartDate, // e.g. "2025-10-10T10:00:00"
-    };
-
     try {
+      const payload = {
+        personName: form.personName.trim(),
+        loanType: form.loanType,                 // Loan.LoanType enum value
+        principalAmount: principal,              // maps to DTO principalAmount
+        accountId: Number(form.accountId),
+        loanDate: formattedLoanDate,             // Local YYYY-MM-DDTHH:mm:ss
+        dueDate: formattedDueDate,               // Optional
+        email: form.email || undefined,          // Optional
+        phoneNumber: form.phoneNumber || undefined, // Optional
+        // You can also send description/notes/isUrgent/etc. if you add fields
+      };
+
       await AddData<any>("/api/loans", payload);
       setSuccess("Loan saved.");
       setForm({
-        name: "",
-        direction: "",
-        amount: "0.00",
+        personName: "",
+        loanType: "",
+        principalAmount: "0.00",
         accountId: "",
-        startDate: toLocalDateTimeInputValue(new Date()),
+        loanDate: toLocalDateTimeInputValue(new Date()),
         dueDate: "",
+        email: "",
+        phoneNumber: "",
       });
       router.refresh();
     } catch (err: any) {
@@ -115,50 +130,53 @@ export default function AddLoanForm({ accounts }: Props) {
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="add-loan-form">
       <div className="flex flex-col gap-1">
-        <label htmlFor="loan-name" className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Loan Name
+        <label htmlFor="personName" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Person Name
         </label>
         <input
-          id="loan-name"
-          name="name"
-          value={form.name}
+          id="personName"
+          name="personName"
+          value={form.personName}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-          placeholder="e.g. Home Renovation"
+          placeholder="e.g. John Doe"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loan-direction" className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Direction
+        <label htmlFor="loanType" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Loan Type
         </label>
         <select
-          id="loan-direction"
-          name="direction"
-          value={form.direction}
+          id="loanType"
+          name="loanType"
+          value={form.loanType}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
           required
         >
-          <option value="" disabled>
-            Select direction
-          </option>
-          <option value="given">I gave a loan</option>
-          <option value="received">I received a loan</option>
+          <option value="" disabled>Select loan type</option>
+          {/* Adjust these options to exactly match Loan.LoanType on the backend */}
+          <option value="LENT">Given (You lent money)</option>
+          <option value="BORROWED">Received (You borrowed money)</option>
+          {/* Example additional types if you have them:
+          <option value="PERSONAL">Personal</option>
+          <option value="BUSINESS">Business</option>
+          */}
         </select>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loan-amount" className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Amount
+        <label htmlFor="principalAmount" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Principal Amount
         </label>
         <input
-          id="loan-amount"
-          name="amount"
+          id="principalAmount"
+          name="principalAmount"
           type="number"
           step="0.01"
-          value={form.amount}
+          value={form.principalAmount}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
           placeholder="0.00"
@@ -167,20 +185,18 @@ export default function AddLoanForm({ accounts }: Props) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loan-account" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label htmlFor="accountId" className="text-xs font-medium uppercase tracking-wide text-slate-500">
           Account
         </label>
         <select
-          id="loan-account"
+          id="accountId"
           name="accountId"
           value={form.accountId}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
           required
         >
-          <option value="" disabled>
-            Select account
-          </option>
+          <option value="" disabled>Select account</option>
           {accounts.map((account) => (
             <option key={account.id} value={String(account.id)}>
               {account.name}
@@ -190,33 +206,64 @@ export default function AddLoanForm({ accounts }: Props) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loan-start-date" className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Start Date & Time
+        <label htmlFor="loanDate" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Loan Date & Time
         </label>
         <input
-          id="loan-start-date"
-          name="startDate"
+          id="loanDate"
+          name="loanDate"
           type="datetime-local"
-          value={form.startDate}
+          value={form.loanDate}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          required
         />
-        <p className="text-xs text-slate-400">Will be sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+        <p className="text-xs text-slate-400">Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
       </div>
 
-        <div className="flex flex-col gap-1">
-        <label htmlFor="loan-start-date" className="text-xs font-medium uppercase tracking-wide text-slate-500">
-          Due Date & Time
+      <div className="flex flex-col gap-1">
+        <label htmlFor="dueDate" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Due Date & Time (optional)
         </label>
         <input
-          id="loan-due-date"
+          id="dueDate"
           name="dueDate"
           type="datetime-local"
           value={form.dueDate}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
         />
-        <p className="text-xs text-slate-400">Will be sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+        <p className="text-xs text-slate-400">Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1">
+          <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Email (optional)
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={onChange}
+            placeholder="john.doe@example.com"
+            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label htmlFor="phoneNumber" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Phone (optional)
+          </label>
+          <input
+            id="phoneNumber"
+            name="phoneNumber"
+            value={form.phoneNumber}
+            onChange={onChange}
+            placeholder="+96279XXXXXXX"
+            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          />
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
