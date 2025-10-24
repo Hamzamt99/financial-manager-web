@@ -1,25 +1,32 @@
-# syntax=docker/dockerfile:1
+# Stage 1: Build
+FROM node:18-alpine AS builder
 
-FROM node:20-alpine AS base
+# Set working directory
 WORKDIR /app
-ENV NEXT_TELEMETRY_DISABLED=1
 
-FROM base AS deps
-COPY package.json package-lock.json ./
-RUN npm ci
+# Copy package files and install dependencies
+COPY package*.json ./
+RUN npm install --legacy-peer-deps
 
-FROM base AS builder
-COPY package.json package-lock.json ./
-COPY --from=deps /app/node_modules ./node_modules
+# Copy all files and build Next.js app
 COPY . .
 RUN npm run build
 
-FROM base AS runner
+# Stage 2: Production
+FROM node:18-alpine AS runner
+WORKDIR /app
+
+# Set NODE_ENV
 ENV NODE_ENV=production
-COPY package.json package-lock.json ./
-COPY --from=deps /app/node_modules ./node_modules
-RUN npm prune --omit=dev
-COPY --from=builder /app/.next ./.next
+
+# Copy the built app from builder
 COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
+# Expose port
 EXPOSE 3000
-CMD ["npm", "run", "start"]
+
+# Start the app
+CMD ["npm", "start"]

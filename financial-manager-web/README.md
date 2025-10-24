@@ -25,8 +25,11 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 Build and start the production image:
 
 ```bash
-docker build -t financial-manager-web .
-docker run --rm -p 3000:3000 financial-manager-web
+docker build -t nextjs-app .
+docker run --rm -p 3000:3000 \
+  --add-host=host.docker.internal:host-gateway \
+  --env-file .env.production \
+  nextjs-app
 ```
 
 The application will be available at [http://localhost:3000](http://localhost:3000).

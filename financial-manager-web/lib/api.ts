@@ -1,8 +1,12 @@
-const DEFAULT_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8081";
+const DEFAULT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8081";
+const DEFAULT_SERVER_BASE_URL =
+  process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8081";
 const AUTH_COOKIE_NAME = "fm-auth-token";
 const DEFAULT_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-function resolveUrl(endpoint: string, baseUrl: string = DEFAULT_BASE_URL) {
+function resolveUrl(endpoint: string) {
+  const isServer = typeof window === "undefined";
+  const baseUrl = isServer ? DEFAULT_SERVER_BASE_URL : DEFAULT_PUBLIC_BASE_URL;
   if (endpoint.startsWith("http")) return endpoint;
   return `${baseUrl}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 }
