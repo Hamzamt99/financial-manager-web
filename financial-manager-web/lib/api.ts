@@ -184,6 +184,119 @@ export async function AddData<T>(
   }
 }
 
+export type UpdateDataOptions = AddDataOptions & {
+  method?: "PUT" | "PATCH";
+};
+
+export async function UpdateData<T>(
+  endpoint: string,
+  payload?: unknown,
+  options: UpdateDataOptions = {}
+): Promise<T | undefined> {
+  const { token, suppressErrors, method = "PUT", ...fetchOptions } = options;
+  const url = resolveUrl(endpoint);
+
+  try {
+    const headers = new Headers(fetchOptions.headers ?? {});
+    if (payload !== undefined && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
+
+    const finalToken = token ?? (await getAuthTokenFromCookies());
+    if (finalToken && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${finalToken}`);
+    }
+
+    const response = await fetch(url, {
+      method,
+      ...fetchOptions,
+      body:
+        payload !== undefined ? JSON.stringify(payload) : fetchOptions.body,
+      headers,
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      const err = new Error(
+        `Request failed: ${response.status} ${response.statusText}${
+          text ? ` - ${text}` : ""
+        }`
+      );
+      (err as any).status = response.status;
+      (err as any).body = text;
+      throw err;
+    }
+
+    if (response.status === 204) return undefined;
+
+    const text = await response.text().catch(() => "");
+    if (!text) return undefined;
+    try {
+      return JSON.parse(text) as T;
+    } catch (parseError) {
+      throw new Error(
+        `Failed to parse JSON response from ${url}: ${
+          (parseError as Error).message
+        }`
+      );
+    }
+  } catch (error) {
+    if (suppressErrors) {
+      console.warn(`UpdateData suppressed error for ${url}:`, error);
+      return undefined;
+    }
+    throw error;
+  }
+}
+
+export type DeleteDataOptions = RequestInit & {
+  token?: string;
+  suppressErrors?: boolean;
+};
+
+export async function DeleteData(
+  endpoint: string,
+  options: DeleteDataOptions = {}
+): Promise<void> {
+  const { token, suppressErrors, ...fetchOptions } = options;
+  const url = resolveUrl(endpoint);
+
+  try {
+    const headers = new Headers(fetchOptions.headers ?? {});
+
+    const finalToken = token ?? (await getAuthTokenFromCookies());
+    if (finalToken && !headers.has("Authorization")) {
+      headers.set("Authorization", `Bearer ${finalToken}`);
+    }
+
+    const response = await fetch(url, {
+      method: "DELETE",
+      ...fetchOptions,
+      headers,
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const text = await response.text().catch(() => "");
+      const err = new Error(
+        `Request failed: ${response.status} ${response.statusText}${
+          text ? ` - ${text}` : ""
+        }`
+      );
+      (err as any).status = response.status;
+      (err as any).body = text;
+      throw err;
+    }
+  } catch (error) {
+    if (suppressErrors) {
+      console.warn(`DeleteData suppressed error for ${url}:`, error);
+      return;
+    }
+    throw error;
+  }
+}
+
 type LoginPayload = {
   username: string;
   password: string;

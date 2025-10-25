@@ -51,7 +51,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
   const router = useRouter();
   const [form, setForm] = useState<FormState>({
     type: "EXPENSE",
-    amount: "0.00",
+    amount: "",
     category: "",
     accountId: "",
     description: "",
@@ -95,7 +95,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
     const payload = {
       type: form.type,
       amount: amount,
-      category: form.category.trim(),
+      categoryId: form.category.trim(),
       accountId: Number(form.accountId),
       description: form.description?.trim() || "",
       transactionDate: formattedDate, 
@@ -106,7 +106,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
       setSuccess("Transaction saved.");
       setForm({
         type: "EXPENSE",
-        amount: "0.00",
+        amount: "",
         category: "",
         accountId: "",
         description: "",

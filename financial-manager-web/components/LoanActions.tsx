@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DeleteData, UpdateData } from "@/lib/api";
 
 type LoanDto = {
   id: string | number;
@@ -65,15 +66,7 @@ export default function LoanActions({ loan }: Props) {
         status: form.status || null,
         accountId: loan.accountId,  
       };
-      const res = await fetch(`/api/loans/${loan.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Update failed: ${res.status}`);
-      }
+      await UpdateData(`/api/loans/${loan.id}`, body);
       setOpen(false);
       router.refresh();
     } catch (e: any) {
@@ -87,11 +80,9 @@ export default function LoanActions({ loan }: Props) {
     if (!confirm("Mark this loan as paid?")) return;
     setBusyAction("paid");
     try {
-      const res = await fetch(`/api/loans/${loan.id}/paid`, { method: "PATCH" });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Mark paid failed: ${res.status}`);
-      }
+      await UpdateData(`/api/loans/${loan.id}/paid`, undefined, {
+        method: "PATCH",
+      });
       router.refresh();
     } catch (e: any) {
       alert(e?.message ?? "Failed to mark as paid.");
@@ -104,11 +95,7 @@ export default function LoanActions({ loan }: Props) {
     if (!confirm("Delete this loan? This cannot be undone.")) return;
     setBusyAction("delete");
     try {
-      const res = await fetch(`/api/loans/${loan.id}`, { method: "DELETE" });
-      if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || `Delete failed: ${res.status}`);
-      }
+      await DeleteData(`/api/loans/${loan.id}`);
       router.refresh();
     } catch (e: any) {
       alert(e?.message ?? "Failed to delete.");

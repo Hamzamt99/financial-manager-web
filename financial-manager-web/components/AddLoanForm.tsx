@@ -44,7 +44,7 @@ export default function AddLoanForm({ accounts }: Props) {
   const [form, setForm] = useState<FormState>({
     personName: "",
     loanType: "",            // REQUIRED (enum)
-    principalAmount: "0.00", // REQUIRED
+    principalAmount: "", // REQUIRED
     accountId: "",           // REQUIRED
     loanDate: toLocalDateTimeInputValue(new Date()), // REQUIRED
     dueDate: "",

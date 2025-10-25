@@ -16,7 +16,7 @@ export default function AddAccountForm() {
   const [form, setForm] = useState<FormState>({
     name: "",
     type: "WALLET",
-    initialBalance: "0.00",
+    initialBalance: "",
     currency: "USD",
   });
   const [loading, setLoading] = useState(false);

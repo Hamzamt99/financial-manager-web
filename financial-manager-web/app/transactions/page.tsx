@@ -1,5 +1,5 @@
 import { Widget } from "@/components/ui/Widget";
-import {  Account, CategoryPage, TransactionPage } from "@/data/staticData";
+import { Account, CategoryContent, CategoryPage, TransactionPage } from "@/data/staticData";
 import { fetchWithFallback } from "@/lib/api";
 import {
   recentTransactionsPage as fallbackTransactions,
@@ -7,6 +7,7 @@ import {
   categoriesPage as fallbackCategories,
 } from "@/data/staticData";
 import AddTransactionForm from "@/components/AddTransactionForm";
+import TransactionActions from "@/components/TransactionActions";
 
 const formatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -14,23 +15,37 @@ const formatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 });
 
+function mapCategories(categories: CategoryPage): CategoryContent[] {
+  if (!categories) return [];
+  if (Array.isArray((categories as any).content)) return (categories as any).content;
+  if (Array.isArray((categories as any).categories)) return (categories as any).categories;
+  if (Array.isArray((categories as any).items)) return (categories as any).items;
+  if (Array.isArray((categories as any).data)) return (categories as any).data;
+  return [];
+}
+
 export default async function TransactionsPage() {
-
   const transactionData = await fetchWithFallback<TransactionPage>(
-        "/api/transactions",
-        fallbackTransactions
-    );
+    "/api/transactions",
+    fallbackTransactions
+  );
 
-    const accountData = await fetchWithFallback<Account[]>(
-          "/api/accounts",
-          fallbackAccounts
-        );
+  const accountData = await fetchWithFallback<Account[]>(
+    "/api/accounts",
+    fallbackAccounts
+  );
 
-    const categoriesData = await fetchWithFallback<CategoryPage>(
-            "/api/categories",
-            fallbackCategories
-          );
-    
+  const categoriesData = await fetchWithFallback<CategoryPage>(
+    "/api/categories",
+    fallbackCategories
+  );
+
+  const categoryOptions = mapCategories(categoriesData).map((category: any) => ({
+    id: category.id ?? category.value ?? category.key ?? category.name,
+    name: category.name ?? category.label ?? category.title ?? String(category.id ?? ""),
+    type: category.type,
+  }));
+
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
@@ -44,25 +59,44 @@ export default async function TransactionsPage() {
         <Widget title="Transaction History">
           <ul className="flex flex-col gap-4 text-sm">
             {transactionData.content.map((transaction) => {
-              const isIncome = transaction.type === "income";
-              const amountClass = isIncome ? "text-emerald-600" : "text-rose-600";
-              const amountPrefix = isIncome ? "+" : "";
+              const typeValue = String(transaction.type ?? "").toLowerCase();
+              const isIncome = typeValue === "income";
+              const isTransfer = typeValue === "transfer";
+              const amountClass = isIncome
+                ? "text-emerald-600"
+                : isTransfer
+                ? "text-slate-500"
+                : "text-rose-600";
+              const amountPrefix = isIncome ? "+" : isTransfer ? "" : "-";
+              const amountValue = Number(transaction.amount ?? 0);
+              const formattedAmount = formatter.format(Math.abs(amountValue));
 
               return (
-                <li key={transaction.id} className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="font-medium text-slate-800">{transaction.category}</p>
-                    <p className="text-xs text-slate-400">
-                      {transaction.description} · {transaction.accountName}
-                    </p>
-                    <p className="text-xs text-slate-400">
-                      {new Date(transaction.transactionDate).toLocaleDateString()}
+                <li key={transaction.id} className="rounded-xl border border-slate-200 p-4">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-medium text-slate-800">{transaction.category}</p>
+                      <p className="text-xs text-slate-400">
+                        {transaction.description || "No description"} · {transaction.accountName}
+                      </p>
+                      <p className="text-xs text-slate-400">
+                        {transaction.transactionDate
+                          ? new Date(transaction.transactionDate).toLocaleString()
+                          : "—"}
+                      </p>
+                    </div>
+                    <p className={`text-base font-semibold ${amountClass}`}>
+                      {amountPrefix}
+                      {formattedAmount}
                     </p>
                   </div>
-                  <p className={`font-semibold ${amountClass}`}>
-                    {amountPrefix}
-                    {formatter.format(Math.abs(transaction.amount))}
-                  </p>
+                  <div className="mt-3">
+                    <TransactionActions
+                      transaction={transaction as any}
+                      accounts={accountData}
+                      categories={categoryOptions}
+                    />
+                  </div>
                 </li>
               );
             })}

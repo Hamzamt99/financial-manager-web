@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Widget } from "@/components/ui/Widget";
 import { DonutChart } from "@/components/ui/DonutChart";
+import NetWorthTabs from "@/components/NetWorthTabs";
 import {
   accounts as fallbackAccounts,
   recentTransactions as fallbackTransactions,
@@ -26,6 +27,16 @@ type DashboardResponse = {
   };
 };
 
+type NetWorthWithLoansResponse = {
+  total?: number;
+  currency?: string;
+  lastUpdated?: string;
+  outstandingLoans?: {
+    given?: number;
+    received?: number;
+  };
+};
+
 const categoryColors: Record<string, string> = {
   Groceries: "#f97316",
   Utilities: "#6366f1",
@@ -41,6 +52,24 @@ function formatCurrency(amount: number, currency = "USD") {
     currency,
     maximumFractionDigits: 2,
   }).format(amount);
+}
+
+function formatCurrencyWithSign(amount: number, currency = "USD") {
+  if (!Number.isFinite(amount)) {
+    return formatCurrency(0, currency);
+  }
+  if (amount === 0) {
+    return formatCurrency(0, currency);
+  }
+  const formatted = formatCurrency(Math.abs(amount), currency);
+  return amount > 0 ? `+${formatted}` : `-${formatted}`;
+}
+
+function formatTimestamp(value?: string) {
+  if (!value) return undefined;
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return undefined;
+  return `Updated ${parsed.toLocaleString()}`;
 }
 
 function buildSpendingBreakdown(
@@ -77,6 +106,18 @@ function buildSpendingBreakdown(
   return breakdown;
 }
 
+const fallbackLoanTotals = fallbackLoans.reduce(
+  (acc, loan) => {
+    if (loan.direction === "given") {
+      acc.given += loan.amount;
+    } else if (loan.direction === "received") {
+      acc.received += loan.amount;
+    }
+    return acc;
+  },
+  { given: 0, received: 0 }
+);
+
 const fallbackDashboardData: DashboardResponse = {
   netWorth: {
     current: fallbackNetWorthSummary.netWorth,
@@ -95,11 +136,24 @@ const fallbackDashboardData: DashboardResponse = {
   },
 };
 
+const fallbackNetWorthWithLoans: NetWorthWithLoansResponse = {
+  total:
+    fallbackNetWorthSummary.netWorth +
+    fallbackLoanTotals.given -
+    fallbackLoanTotals.received,
+  currency: fallbackNetWorthSummary.currency,
+  lastUpdated: new Date().toISOString(),
+  outstandingLoans: fallbackLoanTotals,
+};
+
 export default async function DashboardPage() {
-  const dashboardData = await fetchWithFallback<DashboardResponse>(
-    "/api/dashboard",
-    fallbackDashboardData
-  );
+  const [dashboardData, netWorthWithLoansData] = await Promise.all([
+    fetchWithFallback<DashboardResponse>("/api/dashboard", fallbackDashboardData),
+    fetchWithFallback<NetWorthWithLoansResponse>(
+      "/api/net-worth/total",
+      fallbackNetWorthWithLoans
+    ),
+  ]);
 
   const netWorth = dashboardData.netWorth ?? fallbackDashboardData.netWorth;
   const netWorthCurrency = netWorth.currency ?? "USD";
@@ -115,6 +169,132 @@ export default async function DashboardPage() {
   const activeLoans = (dashboardData.activeLoans?.length
     ? dashboardData.activeLoans
     : fallbackDashboardData.activeLoans) ?? fallbackDashboardData.activeLoans;
+
+  const netWorthWithLoans =
+    netWorthWithLoansData ?? fallbackNetWorthWithLoans;
+
+  const outstandingGivenFromApi =
+    typeof netWorthWithLoans?.outstandingLoans?.given === "number"
+      ? netWorthWithLoans.outstandingLoans.given
+      : undefined;
+  const outstandingReceivedFromApi =
+    typeof netWorthWithLoans?.outstandingLoans?.received === "number"
+      ? netWorthWithLoans.outstandingLoans.received
+      : undefined;
+
+  const outstandingGiven =
+    outstandingGivenFromApi ??
+    activeLoans
+      .filter((loan) => loan.direction === "given")
+      .reduce((sum, loan) => sum + loan.amount, 0);
+
+  const outstandingReceived =
+    outstandingReceivedFromApi ??
+    activeLoans
+      .filter((loan) => loan.direction === "received")
+      .reduce((sum, loan) => sum + loan.amount, 0);
+
+  const loanImpact = outstandingGiven - outstandingReceived;
+  const totalNetWorthAmount =
+    typeof netWorthWithLoans?.total === "number"
+      ? netWorthWithLoans.total
+      : netWorth.current + loanImpact;
+  const totalVsCurrent = totalNetWorthAmount - netWorth.current;
+  const totalNetWorthCurrency =
+    netWorthWithLoans?.currency ?? netWorthCurrency;
+
+  const totalAssetsRaw = (netWorth as Record<string, unknown>).totalAssets;
+  const totalLiabilitiesRaw = (netWorth as Record<string, unknown>)
+    .totalLiabilities;
+
+  const totalAssets =
+    typeof totalAssetsRaw === "number" ? totalAssetsRaw : undefined;
+  const totalLiabilities =
+    typeof totalLiabilitiesRaw === "number" ? totalLiabilitiesRaw : undefined;
+
+  const currentMeta: {
+    label: string;
+    value: string;
+    tone?: "default" | "positive" | "negative";
+  }[] = [];
+
+  if (typeof totalAssets === "number") {
+    currentMeta.push({
+      label: "Total Assets",
+      value: formatCurrency(totalAssets, netWorthCurrency),
+      tone: "positive",
+    });
+  }
+
+  if (typeof totalLiabilities === "number") {
+    currentMeta.push({
+      label: "Total Liabilities",
+      value: formatCurrency(totalLiabilities, netWorthCurrency),
+      tone: "negative",
+    });
+  }
+
+  const totalMeta: {
+    label: string;
+    value: string;
+    tone?: "default" | "positive" | "negative";
+  }[] = [
+    {
+      label: "Loans Given",
+      value: formatCurrency(outstandingGiven, totalNetWorthCurrency),
+      tone: "positive",
+    },
+    {
+      label: "Loans Received",
+      value: formatCurrency(outstandingReceived, totalNetWorthCurrency),
+      tone: "negative",
+    },
+  ];
+
+  if (outstandingGiven !== 0 || outstandingReceived !== 0) {
+    totalMeta.push({
+      label: "Net Loan Impact",
+      value: formatCurrencyWithSign(loanImpact, totalNetWorthCurrency),
+      tone: loanImpact >= 0 ? "positive" : "negative",
+    });
+  }
+
+  const changeTone: "default" | "positive" | "negative" =
+    totalVsCurrent === 0
+      ? "default"
+      : totalVsCurrent > 0
+      ? "positive"
+      : "negative";
+
+  totalMeta.push({
+    label: "Change vs Current",
+    value: formatCurrencyWithSign(totalVsCurrent, totalNetWorthCurrency),
+    tone: changeTone,
+  });
+
+  const netWorthTabs = [
+    {
+      id: "current",
+      label: "Current",
+      heading: "Current Net Worth",
+      amount: formatCurrency(netWorth.current, netWorthCurrency),
+      caption:
+        "Monthly snapshot ready to be replaced with live data once the backend is connected.",
+      lastUpdatedLabel: formatTimestamp(netWorth.lastUpdated),
+      meta: currentMeta,
+    },
+    {
+      id: "total",
+      label: "Total",
+      heading: "Total Net Worth (Loans Included)",
+      amount: formatCurrency(totalNetWorthAmount, totalNetWorthCurrency),
+      caption: "Includes outstanding loans you have lent and borrowed.",
+      lastUpdatedLabel: formatTimestamp(
+        netWorthWithLoans?.lastUpdated ?? netWorth.lastUpdated
+      ),
+      meta: totalMeta,
+    },
+  ];
 
   const spendingBreakdownSource =
     dashboardData.monthlySpending?.breakdown?.length
@@ -154,19 +334,7 @@ export default async function DashboardPage() {
       </div>
 
       <Widget title="Net Worth Overview">
-        <div className="rounded-3xl bg-slate-900 px-6 py-8 text-white">
-          <div className="space-y-4 text-center">
-            <p className="text-xs uppercase tracking-[0.35em] text-slate-300">
-              Current Net Worth
-            </p>
-            <p className="text-4xl font-semibold">
-              {formatCurrency(netWorth.current, netWorthCurrency)}
-            </p>
-            <p className="text-sm text-slate-300 text-center">
-              Monthly snapshot ready to be replaced with live data once the backend is connected.
-            </p>
-          </div>
-        </div>
+        <NetWorthTabs tabs={netWorthTabs} />
       </Widget>
 
       <div className="grid gap-6 lg:grid-cols-3">
