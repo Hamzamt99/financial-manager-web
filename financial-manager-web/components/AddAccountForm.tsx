@@ -67,7 +67,10 @@ export default function AddAccountForm() {
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="add-account">
       <div className="flex flex-col gap-1">
-        <label htmlFor="account-name" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="account-name"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Account Name
         </label>
         <input
@@ -75,14 +78,17 @@ export default function AddAccountForm() {
           name="name"
           value={form.name}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="e.g. Emergency Fund"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="account-type" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="account-type"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Account Type
         </label>
         <select
@@ -90,7 +96,7 @@ export default function AddAccountForm() {
           name="type"
           value={form.type}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         >
           <option value="WALLET">Wallet / Cash</option>
           <option value="SAVINGS">Savings</option>
@@ -100,7 +106,10 @@ export default function AddAccountForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="initial-balance" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="initial-balance"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Initial Balance
         </label>
         <input
@@ -110,13 +119,16 @@ export default function AddAccountForm() {
           step="0.01"
           value={form.initialBalance}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="0.00"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="currency" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="currency"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Currency
         </label>
         <input
@@ -124,7 +136,7 @@ export default function AddAccountForm() {
           name="currency"
           value={form.currency}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="USD"
         />
       </div>
@@ -133,13 +145,19 @@ export default function AddAccountForm() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
           {loading ? "Saving…" : "Save Account"}
         </button>
 
-        {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {success ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            {success}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        ) : null}
       </div>
     </form>
   );

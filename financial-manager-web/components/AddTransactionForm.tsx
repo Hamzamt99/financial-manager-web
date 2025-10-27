@@ -127,7 +127,10 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="new-transaction-client">
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-type" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-type"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Type
         </label>
         <select
@@ -135,7 +138,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           name="type"
           value={form.type}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         >
           <option value="" disabled>
             Select type
@@ -147,7 +150,10 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-amount" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-amount"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Amount
         </label>
         <input
@@ -157,13 +163,16 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           step="0.01"
           value={form.amount}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="0.00"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-category" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-category"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Category
         </label>
 
@@ -172,7 +181,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           name="category"
           value={form.category}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         >
           <option value="" disabled>
             Select category
@@ -195,7 +204,10 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-account" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-account"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Account
         </label>
         <select
@@ -203,7 +215,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           name="accountId"
           value={form.accountId}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         >
           <option value="" disabled>
             Select account
@@ -217,7 +229,10 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-date" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-date"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Date & Time
         </label>
         <input
@@ -226,13 +241,18 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           type="datetime-local"
           value={form.transactionDate}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         />
-        <p className="text-xs text-slate-400">Will be sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500">
+          Will be sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).
+        </p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="transaction-description" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="transaction-description"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Description
         </label>
         <textarea
@@ -241,7 +261,7 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
           value={form.description}
           onChange={onChange}
           rows={2}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="Optional note"
         />
       </div>
@@ -250,13 +270,19 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
           {loading ? "Saving…" : "Save Transaction"}
         </button>
 
-        {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {success ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            {success}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        ) : null}
       </div>
     </form>
   );

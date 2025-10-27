@@ -130,7 +130,10 @@ export default function AddLoanForm({ accounts }: Props) {
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="add-loan-form">
       <div className="flex flex-col gap-1">
-        <label htmlFor="personName" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="personName"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Person Name
         </label>
         <input
@@ -138,14 +141,17 @@ export default function AddLoanForm({ accounts }: Props) {
           name="personName"
           value={form.personName}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="e.g. John Doe"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loanType" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="loanType"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Loan Type
         </label>
         <select
@@ -153,7 +159,7 @@ export default function AddLoanForm({ accounts }: Props) {
           name="loanType"
           value={form.loanType}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         >
           <option value="" disabled>Select loan type</option>
@@ -168,7 +174,10 @@ export default function AddLoanForm({ accounts }: Props) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="principalAmount" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="principalAmount"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Principal Amount
         </label>
         <input
@@ -178,14 +187,17 @@ export default function AddLoanForm({ accounts }: Props) {
           step="0.01"
           value={form.principalAmount}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="0.00"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="accountId" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="accountId"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Account
         </label>
         <select
@@ -193,7 +205,7 @@ export default function AddLoanForm({ accounts }: Props) {
           name="accountId"
           value={form.accountId}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         >
           <option value="" disabled>Select account</option>
@@ -206,7 +218,10 @@ export default function AddLoanForm({ accounts }: Props) {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="loanDate" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="loanDate"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Loan Date & Time
         </label>
         <input
@@ -215,14 +230,19 @@ export default function AddLoanForm({ accounts }: Props) {
           type="datetime-local"
           value={form.loanDate}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         />
-        <p className="text-xs text-slate-400">Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500">
+          Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).
+        </p>
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="dueDate" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="dueDate"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Due Date & Time (optional)
         </label>
         <input
@@ -231,14 +251,19 @@ export default function AddLoanForm({ accounts }: Props) {
           type="datetime-local"
           value={form.dueDate}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         />
-        <p className="text-xs text-slate-400">Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).</p>
+        <p className="text-xs text-slate-400 dark:text-slate-500">
+          Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).
+        </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label
+            htmlFor="email"
+            className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+          >
             Email (optional)
           </label>
           <input
@@ -248,11 +273,14 @@ export default function AddLoanForm({ accounts }: Props) {
             value={form.email}
             onChange={onChange}
             placeholder="john.doe@example.com"
-            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label htmlFor="phoneNumber" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          <label
+            htmlFor="phoneNumber"
+            className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+          >
             Phone (optional)
           </label>
           <input
@@ -261,7 +289,7 @@ export default function AddLoanForm({ accounts }: Props) {
             value={form.phoneNumber}
             onChange={onChange}
             placeholder="+96279XXXXXXX"
-            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           />
         </div>
       </div>
@@ -270,13 +298,19 @@ export default function AddLoanForm({ accounts }: Props) {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
           {loading ? "Saving…" : "Save Loan"}
         </button>
 
-        {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {success ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            {success}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        ) : null}
       </div>
     </form>
   );

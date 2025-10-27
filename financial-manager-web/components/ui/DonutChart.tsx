@@ -25,7 +25,7 @@ export function DonutChart({
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center rounded-full border border-dashed border-slate-200 p-8 text-xs text-slate-400">
+      <div className="flex items-center justify-center rounded-full border border-dashed border-slate-200 p-8 text-xs text-slate-400 dark:border-slate-600 dark:text-slate-500">
         No spending data
       </div>
     );
@@ -49,7 +49,7 @@ export function DonutChart({
         cy="20"
         r={radius}
         fill="none"
-        stroke="#e2e8f0"
+        stroke="var(--border)"
         strokeWidth={strokeWidth}
       />
       {data.map((segment) => {

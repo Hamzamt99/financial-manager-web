@@ -61,7 +61,10 @@ export default function AddCategoryForm() {
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="add-category-form">
       <div className="flex flex-col gap-1">
-        <label htmlFor="category-name" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="category-name"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Category Name
         </label>
         <input
@@ -69,14 +72,17 @@ export default function AddCategoryForm() {
           name="name"
           value={form.name}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="e.g. Subscriptions"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="category-type" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="category-type"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Category Type
         </label>
         <select
@@ -84,7 +90,7 @@ export default function AddCategoryForm() {
           name="type"
           value={form.type}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         >
           <option value="" disabled>
@@ -96,7 +102,10 @@ export default function AddCategoryForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="description" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="description"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Description
         </label>
         <input
@@ -104,7 +113,7 @@ export default function AddCategoryForm() {
           name="description"
           value={form.description}
           onChange={onChange}
-          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="e.g. Recurring bills"
           required
         />
@@ -114,13 +123,19 @@ export default function AddCategoryForm() {
         <button
           type="submit"
           disabled={loading}
-          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+          className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
           {loading ? "Saving…" : "Save Category"}
         </button>
 
-        {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {success ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">
+            {success}
+          </p>
+        ) : null}
+        {error ? (
+          <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+        ) : null}
       </div>
     </form>
   );

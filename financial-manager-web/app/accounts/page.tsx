@@ -23,8 +23,10 @@ export default async function AccountsPage() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Accounts</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          Accounts
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Review existing accounts and capture new ones for future synchronization with the backend.
         </p>
       </header>
@@ -40,18 +42,18 @@ export default async function AccountsPage() {
               return (
                 <li
                   key={account.id}
-                  className="rounded-xl border border-slate-200 p-4"
+                  className="rounded-xl border border-slate-200 bg-white p-4 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div className="space-y-0.5">
-                      <p className="font-medium text-slate-800">
+                      <p className="font-medium text-slate-800 dark:text-slate-100">
                         {account.name}
                       </p>
-                      <p className="text-xs uppercase tracking-wide text-slate-400">
+                      <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
                         {account.type}
                       </p>
                     </div>
-                    <p className="text-base font-semibold text-slate-900">
+                    <p className="text-base font-semibold text-slate-900 dark:text-slate-100">
                       {formatCurrency(balanceValue, currencyValue)}
                     </p>
                   </div>

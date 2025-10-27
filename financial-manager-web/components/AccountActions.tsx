@@ -150,7 +150,7 @@ export default function AccountActions({ account }: AccountActionsProps) {
         <button
           type="button"
           onClick={toggleOpen}
-          className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-400 hover:bg-slate-100"
+          className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
         >
           {open ? "Close" : "Edit"}
         </button>
@@ -158,19 +158,19 @@ export default function AccountActions({ account }: AccountActionsProps) {
           type="button"
           onClick={handleDelete}
           disabled={busyAction === "delete"}
-          className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-rose-700 disabled:opacity-60"
+          className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-rose-700 disabled:opacity-60 dark:hover:bg-rose-500"
         >
           {busyAction === "delete" ? "Deleting…" : "Delete"}
         </button>
       </div>
 
       {open ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-700">
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`account-name-${account.id}`}
-                className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+                className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
                 Account Name
               </label>
@@ -179,14 +179,14 @@ export default function AccountActions({ account }: AccountActionsProps) {
                 name="name"
                 value={form.name}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`account-type-${account.id}`}
-                className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+                className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
                 Account Type
               </label>
@@ -195,7 +195,7 @@ export default function AccountActions({ account }: AccountActionsProps) {
                 name="type"
                 value={form.type}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               >
                 {typeOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -208,7 +208,7 @@ export default function AccountActions({ account }: AccountActionsProps) {
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`account-balance-${account.id}`}
-                className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+                className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
                 Balance
               </label>
@@ -219,14 +219,14 @@ export default function AccountActions({ account }: AccountActionsProps) {
                 step="0.01"
                 value={form.balance}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
               <label
                 htmlFor={`account-currency-${account.id}`}
-                className="text-[11px] font-medium uppercase tracking-wide text-slate-500"
+                className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
                 Currency
               </label>
@@ -235,13 +235,15 @@ export default function AccountActions({ account }: AccountActionsProps) {
                 name="currency"
                 value={form.currency}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
           </div>
 
           {error ? (
-            <p className="mt-2 text-xs text-rose-600">{error}</p>
+            <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+              {error}
+            </p>
           ) : null}
 
           <div className="mt-3 flex items-center gap-2">
@@ -249,14 +251,14 @@ export default function AccountActions({ account }: AccountActionsProps) {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={toggleOpen}
-              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100"
+              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               Cancel
             </button>

@@ -69,7 +69,10 @@ export default function RegisterForm() {
   return (
     <form className="flex flex-col gap-4" onSubmit={onSubmit} noValidate>
       <div className="flex flex-col gap-1">
-        <label htmlFor="username" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="username"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Username
         </label>
         <input
@@ -78,14 +81,17 @@ export default function RegisterForm() {
           value={form.username}
           onChange={onChange}
           autoComplete="username"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="johndoe"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="email" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="email"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Email
         </label>
         <input
@@ -95,14 +101,17 @@ export default function RegisterForm() {
           value={form.email}
           onChange={onChange}
           autoComplete="email"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="john@example.com"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="password" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="password"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Password
         </label>
         <input
@@ -112,14 +121,17 @@ export default function RegisterForm() {
           value={form.password}
           onChange={onChange}
           autoComplete="new-password"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="Create a strong password"
           required
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="firstName" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="firstName"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           First Name
         </label>
         <input
@@ -128,13 +140,16 @@ export default function RegisterForm() {
           value={form.firstName}
           onChange={onChange}
           autoComplete="given-name"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="John"
         />
       </div>
 
       <div className="flex flex-col gap-1">
-        <label htmlFor="lastName" className="text-xs font-medium uppercase tracking-wide text-slate-500">
+        <label
+          htmlFor="lastName"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
           Last Name
         </label>
         <input
@@ -143,25 +158,32 @@ export default function RegisterForm() {
           value={form.lastName}
           onChange={onChange}
           autoComplete="family-name"
-          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           placeholder="Doe"
         />
       </div>
 
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
-      {success ? <p className="text-sm text-emerald-600">{success}</p> : null}
+      {error ? (
+        <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>
+      ) : null}
+      {success ? (
+        <p className="text-sm text-emerald-600 dark:text-emerald-400">{success}</p>
+      ) : null}
 
       <button
         type="submit"
         disabled={loading}
-        className="inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
+        className="inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
       >
         {loading ? "Creating account…" : "Create account"}
       </button>
 
-      <p className="text-center text-xs text-slate-500">
+      <p className="text-center text-xs text-slate-500 dark:text-slate-400">
         Already registered?{" "}
-        <Link href="/login" className="font-medium text-slate-900 hover:underline">
+        <Link
+          href="/login"
+          className="font-medium text-slate-900 hover:underline dark:text-slate-100"
+        >
           Sign in
         </Link>
       </p>

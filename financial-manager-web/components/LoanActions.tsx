@@ -110,7 +110,7 @@ export default function LoanActions({ loan }: Props) {
       <button
         type="button"
         onClick={() => setOpen((x) => !x)}
-        className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium hover:bg-slate-50"
+        className="rounded-full border border-slate-300 px-3 py-1 text-xs font-medium hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
       >
         {open ? "Close" : "Edit"}
       </button>
@@ -120,7 +120,7 @@ export default function LoanActions({ loan }: Props) {
         type="button"
         onClick={doMarkPaid}
         disabled={busyAction === "paid"}
-        className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+        className="rounded-full bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 dark:hover:bg-emerald-500"
       >
         {busyAction === "paid" ? "Marking…" : "Mark as Paid"}
       </button>
@@ -130,32 +130,32 @@ export default function LoanActions({ loan }: Props) {
         type="button"
         onClick={doDelete}
         disabled={busyAction === "delete"}
-        className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+        className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60 dark:hover:bg-rose-500"
       >
         {busyAction === "delete" ? "Deleting…" : "Delete"}
       </button>
 
       {/* Inline Edit Panel */}
       {open && (
-        <div className="mt-3 w-full rounded-xl border border-slate-200 p-3">
+        <div className="mt-3 w-full rounded-xl border border-slate-200 bg-white p-3 transition-colors duration-200 dark:border-slate-700 dark:bg-slate-900">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Person Name</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Person Name</label>
               <input
                 name="personName"
                 value={form.personName}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Loan Type</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Loan Type</label>
               <select
                 name="loanType"
                 value={form.loanType}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               >
                 <option value="GIVEN">GIVEN</option>
                 <option value="RECEIVED">RECEIVED</option>
@@ -163,47 +163,47 @@ export default function LoanActions({ loan }: Props) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Principal</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Principal</label>
               <input
                 name="principalAmount"
                 type="number"
                 step="0.01"
                 value={form.principalAmount}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Loan Date</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Loan Date</label>
               <input
                 name="loanDate"
                 type="datetime-local"
                 value={form.loanDate}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Due Date</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Due Date</label>
               <input
                 name="dueDate"
                 type="datetime-local"
                 value={form.dueDate}
                 onChange={onChange}
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] font-medium uppercase text-slate-500">Status (optional)</label>
+              <label className="text-[11px] font-medium uppercase text-slate-500 dark:text-slate-400">Status (optional)</label>
               <input
                 name="status"
                 value={form.status}
                 onChange={onChange}
                 placeholder="e.g. ACTIVE / CLOSED"
-                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+                className="rounded-lg border border-slate-200 px-3 py-2 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               />
             </div>
           </div>
@@ -213,14 +213,14 @@ export default function LoanActions({ loan }: Props) {
               type="button"
               onClick={doPutUpdate}
               disabled={saving}
-              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60"
+              className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50"
+              className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50 dark:border-slate-600 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
             >
               Cancel
             </button>

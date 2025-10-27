@@ -320,14 +320,16 @@ export default async function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             High-level overview of your accounts, transactions, and loans.
           </p>
         </div>
         <Link
           href="/reports"
-          className="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 sm:inline-flex"
+          className="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 sm:inline-flex"
         >
           View Reports
         </Link>
@@ -343,12 +345,14 @@ export default async function DashboardPage() {
             {accounts.map((account) => (
               <li key={account.id} className="flex items-center justify-between text-sm">
                 <div>
-                  <p className="font-medium text-slate-800">{account.name}</p>
-                  <p className="text-xs uppercase tracking-wide text-slate-400">
+                  <p className="font-medium text-slate-800 dark:text-slate-100">
+                    {account.name}
+                  </p>
+                  <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
                     {account.type}
                   </p>
                 </div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-slate-900 dark:text-slate-100">
                   {formatCurrency(account.balance, account.currency ?? netWorthCurrency)}
                 </p>
               </li>
@@ -357,13 +361,13 @@ export default async function DashboardPage() {
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
             <Link
               href="/accounts#add-account"
-              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               Add Account
             </Link>
             <Link
               href="/transactions#new-transaction"
-              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900"
+              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               New Transaction
             </Link>
@@ -374,17 +378,21 @@ export default async function DashboardPage() {
           <ul className="flex flex-col gap-4">
             {recentTransactions.map((transaction) => {
               const isIncome = transaction.type === "income";
-              const amountClass = isIncome ? "text-emerald-600" : "text-rose-600";
+              const amountClass = isIncome
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400";
               const amountPrefix = isIncome ? "+" : "";
 
               return (
                 <li key={transaction.id} className="flex items-start justify-between gap-4 text-sm">
                   <div>
-                    <p className="font-medium text-slate-800">{transaction.category}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="font-medium text-slate-800 dark:text-slate-100">
+                      {transaction.category}
+                    </p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
                       {transaction.description} · {transaction.accountName}
                     </p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
                       {new Date(transaction.transactionDate).toLocaleDateString()}
                     </p>
                   </div>
@@ -406,17 +414,21 @@ export default async function DashboardPage() {
             {activeLoans.map((loan) => (
               <li key={loan.id} className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="font-medium text-slate-800">{loan.name}</p>
-                  <p className="text-xs text-slate-400">
+                  <p className="font-medium text-slate-800 dark:text-slate-100">
+                    {loan.name}
+                  </p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">
                     {loan.direction === "received" ? "Borrowed from" : "Lent to"} {loan.personName}
                   </p>
-                  <p className="text-xs text-slate-400">Account: {loan.accountName}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">
+                    Account: {loan.accountName}
+                  </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-semibold text-slate-900">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">
                     {formatCurrency(loan.amount, loan.currency ?? netWorthCurrency)}
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
                     Since {new Date(loan.startDate).toLocaleDateString()}
                   </p>
                 </div>
@@ -428,16 +440,18 @@ export default async function DashboardPage() {
 
       <Widget title="Monthly Spending Breakdown">
         {spendingChartData.length === 0 ? (
-          <p className="text-sm text-slate-500">No expenses recorded this month.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            No expenses recorded this month.
+          </p>
         ) : (
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <DonutChart data={spendingChartData} />
             <div className="flex-1 space-y-4">
               <div>
-                <p className="text-xs uppercase tracking-wide text-slate-400">
+                <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
                   Total Monthly Spending
                 </p>
-                <p className="text-xl font-semibold text-slate-900">
+                <p className="text-xl font-semibold text-slate-900 dark:text-slate-100">
                   {formatCurrency(totalSpending, spendingCurrency)}
                 </p>
               </div>
@@ -455,13 +469,15 @@ export default async function DashboardPage() {
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: item.color }}
                           />
-                          <span className="font-medium text-slate-700">{item.label}</span>
+                          <span className="font-medium text-slate-700 dark:text-slate-200">
+                            {item.label}
+                          </span>
                         </div>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
                           {formatCurrency(item.value, spendingCurrency)}
                         </span>
                       </div>
-                      <span className="text-xs uppercase tracking-wide text-slate-400">
+                      <span className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
                         {percentage}% of spending
                       </span>
                     </li>

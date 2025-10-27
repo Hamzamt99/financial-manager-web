@@ -49,8 +49,10 @@ export default async function TransactionsPage() {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold text-slate-900">Transactions</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
+          Transactions
+        </h1>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
           Browse recent activity and queue new transactions for future API submission.
         </p>
       </header>
@@ -63,23 +65,28 @@ export default async function TransactionsPage() {
               const isIncome = typeValue === "income";
               const isTransfer = typeValue === "transfer";
               const amountClass = isIncome
-                ? "text-emerald-600"
+                ? "text-emerald-600 dark:text-emerald-400"
                 : isTransfer
-                ? "text-slate-500"
-                : "text-rose-600";
+                ? "text-slate-500 dark:text-slate-400"
+                : "text-rose-600 dark:text-rose-400";
               const amountPrefix = isIncome ? "+" : isTransfer ? "" : "-";
               const amountValue = Number(transaction.amount ?? 0);
               const formattedAmount = formatter.format(Math.abs(amountValue));
 
               return (
-                <li key={transaction.id} className="rounded-xl border border-slate-200 p-4">
+                <li
+                  key={transaction.id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900"
+                >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <p className="font-medium text-slate-800">{transaction.category}</p>
-                      <p className="text-xs text-slate-400">
+                      <p className="font-medium text-slate-800 dark:text-slate-100">
+                        {transaction.category}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
                         {transaction.description || "No description"} · {transaction.accountName}
                       </p>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
                         {transaction.transactionDate
                           ? new Date(transaction.transactionDate).toLocaleString()
                           : "—"}
