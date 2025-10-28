@@ -174,7 +174,7 @@ export default async function DashboardPage() {
   const [dashboardData, netWorthWithLoansData] = await Promise.all([
     fetchWithFallback<DashboardResponse>("/api/dashboard", fallbackDashboardData),
     fetchWithFallback<NetWorthWithLoansResponse>(
-      "/api/net-worth/total",
+      "/api/dashboard/total",
       fallbackNetWorthWithLoans
     ),
   ]);
