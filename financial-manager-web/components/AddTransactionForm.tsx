@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddData } from "@/lib/api";
 import type { Account, CategoryPage } from "@/data/staticData";
@@ -60,6 +60,21 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    router.prefetch("/accounts#add-account");
+  }, [router]);
+
+  useEffect(() => {
+    if (!accounts.length) return;
+    setForm((state) => {
+      if (state.accountId) return state;
+      const firstId = accounts[0]?.id;
+      return firstId !== undefined
+        ? { ...state, accountId: String(firstId) }
+        : state;
+    });
+  }, [accounts]);
 
   function onChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
     setForm((s) => ({ ...s, [e.target.name]: e.target.value }));
@@ -123,6 +138,26 @@ export default function AddTransactionForm({ accounts, categoriesData }: Props) 
   }
 
   const categories = extractCategories(categoriesData) as any[];
+
+  if (!accounts.length) {
+    return (
+      <div className="flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+        <div>
+          <p className="text-base font-semibold">Add an account first</p>
+          <p className="mt-1 text-sm">
+            You need at least one account before you can record transactions. Create an account to continue.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => router.push("/accounts#add-account")}
+          className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+        >
+          Go to Add Account
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form className="flex flex-col gap-4 text-sm" noValidate onSubmit={onSubmit} id="new-transaction-client">

@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeProvider } from "@/components/theme/ThemeContext";
+import QuickActionsFab from "@/components/layout/QuickActionsFab";
 import React from "react";
 
 const geistSans = Geist({
@@ -67,6 +68,7 @@ export default function RootLayout({
               </div>
             </main>
             <Footer />
+            <QuickActionsFab />
           </div>
         </ThemeProvider>
       </body>

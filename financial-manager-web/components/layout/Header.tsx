@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { logout } from "@/lib/api";
+import { getAuthToken, logout } from "@/lib/api";
 import ThemeToggle from "@/components/theme/ThemeToggle";
 
 const navItems = [
@@ -22,6 +22,7 @@ export function Header() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -46,6 +47,29 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const token = await getAuthToken();
+        if (!active) return;
+        setIsAuthenticated(Boolean(token));
+      } catch {
+        if (!active) return;
+        setIsAuthenticated(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      setShowLogoutConfirm(false);
+    }
+  }, [isAuthenticated]);
+
+  useEffect(() => {
     const handleResize = () => {
       if (window.innerWidth >= 768) {
         setIsMenuOpen(false);
@@ -59,6 +83,10 @@ export function Header() {
   const toggleMenu = () => setIsMenuOpen((open) => !open);
   const closeMenu = () => setIsMenuOpen(false);
   const openLogoutConfirm = () => {
+    if (!isAuthenticated) {
+      closeMenu();
+      return;
+    }
     setShowLogoutConfirm(true);
     setLogoutError(null);
     closeMenu();
@@ -75,6 +103,7 @@ export function Header() {
     try {
       await logout();
       setShowLogoutConfirm(false);
+      setIsAuthenticated(false);
       router.push("/login");
       router.refresh();
     } catch (error) {
@@ -115,13 +144,15 @@ export function Header() {
             })}
           </nav>
           <ThemeToggle />
-          <button
-            type="button"
-            onClick={openLogoutConfirm}
-            className="inline-flex items-center justify-center rounded-full border border-slate-200 px-3 py-1 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-500 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
-          >
-            Log out
-          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={openLogoutConfirm}
+              className="inline-flex items-center justify-center rounded-full border border-slate-200 px-3 py-1 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-500 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
+            >
+              Log out
+            </button>
+          ) : null}
         </div>
         <button
           type="button"
@@ -217,13 +248,15 @@ export function Header() {
             </nav>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
               <ThemeToggle />
-              <button
-                type="button"
-                onClick={openLogoutConfirm}
-                className="flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
-              >
-                Log out
-              </button>
+              {isAuthenticated ? (
+                <button
+                  type="button"
+                  onClick={openLogoutConfirm}
+                  className="flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+                >
+                  Log out
+                </button>
+              ) : null}
               <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
                 Future backend endpoints will power these views.
               </p>
@@ -232,7 +265,7 @@ export function Header() {
         </div>,
         portalTarget
       )}
-      {portalTarget && showLogoutConfirm
+      {portalTarget && showLogoutConfirm && isAuthenticated
         ? createPortal(
             <div
               className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/55 px-4 backdrop-blur-sm"
