@@ -7,7 +7,7 @@ import {
   activeLoansPage as fallbackLoans,
   accounts as fallbackAccounts,
 } from "@/data/staticData";
-import AddLoanForm from "@/components/AddLoanForm";
+import LoanFormsTabs from "@/components/LoanFormsTabs";
 import LoanActions from "@/components/LoanActions"; // ⬅️ NEW
 
 function formatCurrency(amount: number, currency = "USD", locale: string) {
@@ -96,8 +96,8 @@ export default async function LoansPage() {
           </ul>
         </Widget>
 
-        <Widget title={translate("Add Loan", "إضافة قرض")}>
-          <AddLoanForm accounts={accountsData} />
+        <Widget title={translate("Manage Loans", "إدارة القروض")}>
+          <LoanFormsTabs accounts={accountsData} loans={loansData.content} />
         </Widget>
       </div>
     </div>

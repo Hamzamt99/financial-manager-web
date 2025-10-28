@@ -4,6 +4,106 @@ const DEFAULT_SERVER_BASE_URL =
 const AUTH_COOKIE_NAME = "fm-auth-token";
 const DEFAULT_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
+type JwtPayload = {
+  exp?: number | string;
+};
+
+const TOKEN_EXPIRY_LEEWAY_SECONDS = 30;
+
+function normalizeBase64(input: string) {
+  const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+  const paddingLength = (4 - (normalized.length % 4)) % 4;
+  return normalized.padEnd(normalized.length + paddingLength, "=");
+}
+
+function decodeBase64ToString(base64: string) {
+  if (typeof window === "undefined") {
+    const bufferCtor = (globalThis as any)?.Buffer;
+    if (bufferCtor) {
+      return bufferCtor.from(base64, "base64").toString("utf-8");
+    }
+    return "";
+  }
+
+  if (typeof atob === "function") {
+    return atob(base64);
+  }
+
+  // Fallback for uncommon environments
+  const bufferCtor = (globalThis as any)?.Buffer;
+  if (bufferCtor) {
+    return bufferCtor.from(base64, "base64").toString("utf-8");
+  }
+
+  return "";
+}
+
+function parseJwtPayload(token: string): JwtPayload | null {
+  const parts = token.split(".");
+  if (parts.length < 2) return null;
+
+  try {
+    const payloadSegment = normalizeBase64(parts[1]);
+    const decoded = decodeBase64ToString(payloadSegment);
+    return JSON.parse(decoded) as JwtPayload;
+  } catch (error) {
+    console.warn("Unable to parse JWT payload:", error);
+    return null;
+  }
+}
+
+function isTokenExpired(token: string, leeway = TOKEN_EXPIRY_LEEWAY_SECONDS) {
+  const payload = parseJwtPayload(token);
+  if (!payload) return false;
+
+  const expValue =
+    typeof payload.exp === "string" ? Number.parseInt(payload.exp, 10) : payload.exp;
+
+  if (!expValue || Number.isNaN(expValue)) return false;
+
+  const nowInSeconds = Math.floor(Date.now() / 1000);
+  return expValue <= nowInSeconds + leeway;
+}
+
+let logoutInFlight: Promise<void> | null = null;
+
+async function triggerLogout(reason: "expired" | "unauthorized") {
+  if (logoutInFlight) {
+    return logoutInFlight;
+  }
+
+  const performLogout = async () => {
+    if (typeof window === "undefined") {
+      try {
+        await clearAuthTokenCookie();
+      } catch (error) {
+        console.warn(`Failed to clear auth token cookie after ${reason} token handling:`, error);
+      }
+      return;
+    }
+
+    await logout();
+
+    if (reason === "expired" || reason === "unauthorized") {
+      try {
+        const { pathname, search } = window.location;
+        if (pathname !== "/login") {
+          const redirectTarget = encodeURIComponent(`${pathname}${search}`);
+          window.location.replace(`/login?redirectTo=${redirectTarget}`);
+        }
+      } catch (error) {
+        console.warn("Failed to redirect after automatic logout:", error);
+      }
+    }
+  };
+
+  logoutInFlight = performLogout().finally(() => {
+    logoutInFlight = null;
+  });
+
+  return logoutInFlight;
+}
+
 function resolveUrl(endpoint: string) {
   const isServer = typeof window === "undefined";
   const baseUrl = isServer ? DEFAULT_SERVER_BASE_URL : DEFAULT_PUBLIC_BASE_URL;
@@ -19,17 +119,28 @@ function readCookieFromDocument(name: string): string | undefined {
 }
 
 async function getAuthTokenFromCookies(): Promise<string | undefined> {
+  let token: string | undefined;
+
   if (typeof window !== "undefined") {
-    return readCookieFromDocument(AUTH_COOKIE_NAME);
+    token = readCookieFromDocument(AUTH_COOKIE_NAME);
+  } else {
+    try {
+      const { cookies } = await import("next/headers");
+      const cookieStore = await await cookies();
+      token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
+    } catch {
+      token = undefined;
+    }
   }
 
-  try {
-    const { cookies } = await import("next/headers");
-    const cookieStore = await await cookies();
-    return cookieStore.get(AUTH_COOKIE_NAME)?.value;
-  } catch {
+  if (!token) return undefined;
+
+  if (isTokenExpired(token)) {
+    await triggerLogout("expired");
     return undefined;
   }
+
+  return token;
 }
 
 async function setAuthTokenCookie(token: string, maxAgeSeconds = DEFAULT_COOKIE_MAX_AGE_SECONDS) {
@@ -106,6 +217,11 @@ export async function fetchWithFallback<T>(
       headers,
     });
 
+    if (response.status === 401) {
+      await triggerLogout("unauthorized");
+      throw new Error("Unauthorized");
+    }
+
     if (!response.ok) {
       throw new Error(`Request failed with status ${response.status}`);
     }
@@ -161,6 +277,15 @@ export async function AddData<T>(
       cache: "no-store",
     });
 
+    if (response.status === 401) {
+      const text = await response.text().catch(() => "");
+      await triggerLogout("unauthorized");
+      const err = new Error("Your session has expired. Please sign in again.");
+      (err as any).status = response.status;
+      (err as any).body = text;
+      throw err;
+    }
+
     if (!response.ok) {
       const text = await response.text().catch(() => "");
       const err = new Error(
@@ -215,6 +340,15 @@ export async function UpdateData<T>(
       headers,
       cache: "no-store",
     });
+
+    if (response.status === 401) {
+      const text = await response.text().catch(() => "");
+      await triggerLogout("unauthorized");
+      const err = new Error("Your session has expired. Please sign in again.");
+      (err as any).status = response.status;
+      (err as any).body = text;
+      throw err;
+    }
 
     if (!response.ok) {
       const text = await response.text().catch(() => "");
@@ -277,6 +411,15 @@ export async function DeleteData(
       cache: "no-store",
     });
 
+    if (response.status === 401) {
+      const text = await response.text().catch(() => "");
+      await triggerLogout("unauthorized");
+      const err = new Error("Your session has expired. Please sign in again.");
+      (err as any).status = response.status;
+      (err as any).body = text;
+      throw err;
+    }
+
     if (!response.ok) {
       const text = await response.text().catch(() => "");
       const err = new Error(
@@ -295,6 +438,48 @@ export async function DeleteData(
     }
     throw error;
   }
+}
+
+export type LoanInstallmentPayload = {
+  loanId: string | number;
+  accountId: string | number;
+  amount: number;
+  note?: string;
+  paidAt?: string;
+};
+
+export async function payLoanInstallment({
+  loanId,
+  accountId,
+  amount,
+  note,
+  paidAt,
+}: LoanInstallmentPayload) {
+  if (loanId === undefined || loanId === null || loanId === "") {
+    throw new Error("Loan id is required to record an installment.");
+  }
+
+  const numericAccountId =
+    typeof accountId === "string" ? Number.parseInt(accountId, 10) : accountId;
+
+  if (!Number.isFinite(numericAccountId)) {
+    throw new Error("Account id must be a valid number.");
+  }
+
+  const payload: Record<string, unknown> = {
+    accountId: numericAccountId,
+    amount,
+  };
+
+  if (note) {
+    payload.note = note;
+  }
+
+  if (paidAt) {
+    payload.paidAt = paidAt;
+  }
+
+  return AddData(`/api/loans/${loanId}/installments`, payload);
 }
 
 type LoginPayload = {
