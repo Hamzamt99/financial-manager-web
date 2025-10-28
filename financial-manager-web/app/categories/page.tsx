@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { Widget } from "@/components/ui/Widget";
 import { CategoryPage } from "@/data/staticData";
 import { fetchWithFallback } from "@/lib/api";
@@ -6,27 +7,36 @@ import {
 } from "@/data/staticData";
 import AddCategoryForm from "@/components/AddCategoryForm";
 import CategoryActions from "@/components/CategoryActions";
+import { LANGUAGE_COOKIE_NAME, DEFAULT_LANGUAGE, type Language, isLanguage } from "@/lib/language";
 
 export default async function CategoriesPage() {
+  const cookieStore = await cookies();
+  const storedLanguage = cookieStore.get(LANGUAGE_COOKIE_NAME)?.value;
+  const language: Language = isLanguage(storedLanguage) ? storedLanguage : DEFAULT_LANGUAGE;
+  const isArabic = language === "ar";
+  const translate = (english: string, arabic: string) => (isArabic ? arabic : english);
 
   const categoriesData = await fetchWithFallback<CategoryPage>(
-          "/api/categories",
-          fallbackCategories
-      );
-    
+    "/api/categories",
+    fallbackCategories
+  );
+
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-          Categories
+          {translate("Categories", "الفئات")}
         </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
-          Maintain the list of categories that will be synchronized with the backend service.
+          {translate(
+            "Maintain the list of categories that will be synchronized with the backend service.",
+            "حافظ على قائمة الفئات التي ستتم مزامنتها مع خدمة الواجهة الخلفية."
+          )}
         </p>
       </header>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Widget title="Existing Categories">
+        <Widget title={translate("Existing Categories", "الفئات الحالية")}>
           <ul className="flex flex-col gap-4 text-sm">
             {categoriesData.content.map((category) => (
               <li
@@ -45,7 +55,11 @@ export default async function CategoriesPage() {
                           : "bg-rose-100 text-rose-700 dark:bg-rose-400/20 dark:text-rose-200"
                       }`}
                     >
-                      {category.type}
+                      {category.type === "income"
+                        ? translate("Income", "دخل")
+                        : category.type === "expense"
+                        ? translate("Expense", "مصروف")
+                        : category.type}
                     </span>
                   </div>
                 </div>
@@ -57,7 +71,7 @@ export default async function CategoriesPage() {
           </ul>
         </Widget>
 
-        <Widget title="Add Category">
+        <Widget title={translate("Add Category", "إضافة فئة")}>
           <AddCategoryForm />
         </Widget>
       </div>

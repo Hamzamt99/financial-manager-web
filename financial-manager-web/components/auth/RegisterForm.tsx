@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/components/lang/LanguageContext";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { getAuthToken, register } from "@/lib/api";
@@ -15,6 +16,7 @@ type FormState = {
 
 export default function RegisterForm() {
   const router = useRouter();
+  const { isArabic } = useLanguage();
   const [form, setForm] = useState<FormState>({
     username: "",
     email: "",
@@ -36,7 +38,7 @@ export default function RegisterForm() {
     setSuccess(null);
 
     if (!form.username.trim() || !form.email.trim() || !form.password.trim()) {
-      setError("Username, email, and password are required.");
+      setError(isArabic ? "اسم المستخدم والبريد الإلكتروني وكلمة المرور مطلوبة." : "Username, email, and password are required.");
       return;
     }
 
@@ -54,13 +56,13 @@ export default function RegisterForm() {
       if (token) {
         router.push("/");
       } else {
-        setSuccess("Account created. You can now sign in.");
+        setSuccess(isArabic ? "تم إنشاء الحساب. يمكنك الآن تسجيل الدخول." : "Account created. You can now sign in.");
         router.push("/login");
       }
       router.refresh();
     } catch (err) {
       console.error("Registration failed:", err);
-      setError(err instanceof Error ? err.message : "Unable to register. Please try again.");
+      setError(err instanceof Error ? err.message : (isArabic ? "تعذر إكمال التسجيل. حاول مرة أخرى." : "Unable to register. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -73,7 +75,7 @@ export default function RegisterForm() {
           htmlFor="username"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Username
+          {isArabic ? "اسم المستخدم" : "Username"}
         </label>
         <input
           id="username"
@@ -82,7 +84,7 @@ export default function RegisterForm() {
           onChange={onChange}
           autoComplete="username"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="johndoe"
+          placeholder={isArabic ? "ahmad" : "johndoe"}
           required
         />
       </div>
@@ -92,7 +94,7 @@ export default function RegisterForm() {
           htmlFor="email"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Email
+          {isArabic ? "البريد الإلكتروني" : "Email"}
         </label>
         <input
           id="email"
@@ -102,7 +104,7 @@ export default function RegisterForm() {
           onChange={onChange}
           autoComplete="email"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="john@example.com"
+          placeholder={isArabic ? "example@domain.com" : "john@example.com"}
           required
         />
       </div>
@@ -112,7 +114,7 @@ export default function RegisterForm() {
           htmlFor="password"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Password
+          {isArabic ? "كلمة المرور" : "Password"}
         </label>
         <input
           id="password"
@@ -122,7 +124,7 @@ export default function RegisterForm() {
           onChange={onChange}
           autoComplete="new-password"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="Create a strong password"
+          placeholder={isArabic ? "أنشئ كلمة مرور قوية" : "Create a strong password"}
           required
         />
       </div>
@@ -132,7 +134,7 @@ export default function RegisterForm() {
           htmlFor="firstName"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          First Name
+          {isArabic ? "الاسم الأول" : "First Name"}
         </label>
         <input
           id="firstName"
@@ -141,7 +143,7 @@ export default function RegisterForm() {
           onChange={onChange}
           autoComplete="given-name"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="John"
+          placeholder={isArabic ? "أحمد" : "John"}
         />
       </div>
 
@@ -150,7 +152,7 @@ export default function RegisterForm() {
           htmlFor="lastName"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Last Name
+          {isArabic ? "اسم العائلة" : "Last Name"}
         </label>
         <input
           id="lastName"
@@ -159,7 +161,7 @@ export default function RegisterForm() {
           onChange={onChange}
           autoComplete="family-name"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="Doe"
+          placeholder={isArabic ? "الشمري" : "Doe"}
         />
       </div>
 
@@ -175,16 +177,16 @@ export default function RegisterForm() {
         disabled={loading}
         className="inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
       >
-        {loading ? "Creating account…" : "Create account"}
+        {loading ? (isArabic ? "جارٍ إنشاء الحساب..." : "Creating account…") : (isArabic ? "إنشاء حساب" : "Create account")}
       </button>
 
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-        Already registered?{" "}
+        {isArabic ? "لديك حساب بالفعل؟" : "Already registered?"}{" "}
         <Link
           href="/login"
           className="font-medium text-slate-900 hover:underline dark:text-slate-100"
         >
-          Sign in
+          {isArabic ? "تسجيل الدخول" : "Sign in"}
         </Link>
       </p>
     </form>

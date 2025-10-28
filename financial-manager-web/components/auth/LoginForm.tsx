@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/components/lang/LanguageContext";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { getAuthToken, login } from "@/lib/api";
@@ -12,6 +13,7 @@ type FormState = {
 
 export default function LoginForm() {
   const router = useRouter();
+  const { isArabic } = useLanguage();
   const [form, setForm] = useState<FormState>({ username: "", password: "" });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -25,7 +27,7 @@ export default function LoginForm() {
     setError(null);
 
     if (!form.username.trim() || !form.password.trim()) {
-      setError("Username and password are required.");
+      setError(isArabic ? "اسم المستخدم وكلمة المرور مطلوبان." : "Username and password are required.");
       return;
     }
 
@@ -38,14 +40,14 @@ export default function LoginForm() {
 
       const token = await getAuthToken();
       if (!token) {
-        throw new Error("Login succeeded but token was not stored. Please try again.");
+        throw new Error(isArabic ? "تم تسجيل الدخول لكن لم يتم حفظ الرمز. يرجى المحاولة مرة أخرى." : "Login succeeded but token was not stored. Please try again.");
       }
 
       router.push("/");
       router.refresh();
     } catch (err) {
       console.error("Login failed:", err);
-      setError(err instanceof Error ? err.message : "Unable to sign in. Please try again.");
+      setError(err instanceof Error ? err.message : (isArabic ? "تعذر تسجيل الدخول. حاول مرة أخرى." : "Unable to sign in. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -58,7 +60,7 @@ export default function LoginForm() {
           htmlFor="username"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Username
+          {isArabic ? "اسم المستخدم" : "Username"}
         </label>
         <input
           id="username"
@@ -67,7 +69,7 @@ export default function LoginForm() {
           onChange={onChange}
           autoComplete="username"
           className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="e.g. johndoe"
+          placeholder={isArabic ? "مثال: ahmad" : "e.g. johndoe"}
           required
         />
       </div>
@@ -77,7 +79,7 @@ export default function LoginForm() {
           htmlFor="password"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Password
+          {isArabic ? "كلمة المرور" : "Password"}
         </label>
         <input
           id="password"
@@ -99,16 +101,16 @@ export default function LoginForm() {
         disabled={loading}
         className="inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
       >
-        {loading ? "Signing in…" : "Sign in"}
+        {loading ? (isArabic ? "جارٍ تسجيل الدخول..." : "Signing in…") : (isArabic ? "تسجيل الدخول" : "Sign in")}
       </button>
 
       <p className="text-center text-xs text-slate-500 dark:text-slate-400">
-        Don&apos;t have an account?{" "}
+        {isArabic ? "لا تملك حسابًا؟" : "Don't have an account?"}{" "}
         <Link
           href="/register"
           className="font-medium text-slate-900 hover:underline dark:text-slate-100"
         >
-          Register
+          {isArabic ? "إنشاء حساب" : "Register"}
         </Link>
       </p>
     </form>

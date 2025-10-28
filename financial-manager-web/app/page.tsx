@@ -9,6 +9,8 @@ import {
   netWorthSummary as fallbackNetWorthSummary,
 } from "@/data/staticData";
 import { fetchWithFallback } from "@/lib/api";
+import { LANGUAGE_COOKIE_NAME, DEFAULT_LANGUAGE, type Language, isLanguage } from "@/lib/language";
+import { cookies } from "next/headers";
 
 type DashboardResponse = {
   netWorth: {
@@ -42,34 +44,39 @@ const categoryColors: Record<string, string> = {
   Utilities: "#6366f1",
   Dining: "#ef4444",
   "Loans Given": "#f59e0b",
+  "القروض الممنوحة": "#f59e0b",
 };
 
 const fallbackColors = ["#0f172a", "#334155", "#1d4ed8", "#0ea5e9", "#22c55e"];
 
-function formatCurrency(amount: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+function formatCurrency(amount: number, currency = "USD", locale: string = "en-US") {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
     maximumFractionDigits: 2,
   }).format(amount);
 }
 
-function formatCurrencyWithSign(amount: number, currency = "USD") {
+function formatCurrencyWithSign(amount: number, currency = "USD", locale: string = "en-US") {
   if (!Number.isFinite(amount)) {
-    return formatCurrency(0, currency);
+    return formatCurrency(0, currency, locale);
   }
   if (amount === 0) {
-    return formatCurrency(0, currency);
+    return formatCurrency(0, currency, locale);
   }
-  const formatted = formatCurrency(Math.abs(amount), currency);
+  const formatted = formatCurrency(Math.abs(amount), currency, locale);
   return amount > 0 ? `+${formatted}` : `-${formatted}`;
 }
 
-function formatTimestamp(value?: string) {
+function formatTimestamp(
+  value: string | undefined,
+  locale: string,
+  prefix: string
+) {
   if (!value) return undefined;
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return undefined;
-  return `Updated ${parsed.toLocaleString()}`;
+  return `${prefix} ${parsed.toLocaleString(locale)}`;
 }
 
 function buildSpendingBreakdown(
@@ -83,7 +90,11 @@ function buildSpendingBreakdown(
   const categorySpending = expenseTransactions.reduce(
     (acc, transaction) => {
       const amount = Math.abs(transaction.amount);
-      acc[transaction.categoryName] = (acc[transaction.categoryName] ?? 0) + amount;
+      const name =
+        transaction.categoryName ??
+        transaction.categoryName ??
+        "Other expenses";
+      acc[name] = (acc[name] ?? 0) + amount;
       return acc;
     },
     {} as Record<string, number>
@@ -147,6 +158,19 @@ const fallbackNetWorthWithLoans: NetWorthWithLoansResponse = {
 };
 
 export default async function DashboardPage() {
+  const cookieStore = await await cookies();
+  const storedLanguage = cookieStore.get(LANGUAGE_COOKIE_NAME)?.value;
+  const language: Language = isLanguage(storedLanguage) ? storedLanguage : DEFAULT_LANGUAGE;
+  const isArabic = language === "ar";
+  const translate = (english: string, arabic: string) => (isArabic ? arabic : english);
+  const locale = isArabic ? "ar-EG" : "en-US";
+  const formatCurrencyLocalized = (amount: number, currency = "USD") =>
+    formatCurrency(amount, currency, locale);
+  const formatCurrencyWithSignLocalized = (amount: number, currency = "USD") =>
+    formatCurrencyWithSign(amount, currency, locale);
+  const formatTimestampLocalized = (value?: string) =>
+    formatTimestamp(value, locale, translate("Updated", "آخر تحديث"));
+
   const [dashboardData, netWorthWithLoansData] = await Promise.all([
     fetchWithFallback<DashboardResponse>("/api/dashboard", fallbackDashboardData),
     fetchWithFallback<NetWorthWithLoansResponse>(
@@ -220,16 +244,16 @@ export default async function DashboardPage() {
 
   if (typeof totalAssets === "number") {
     currentMeta.push({
-      label: "Total Assets",
-      value: formatCurrency(totalAssets, netWorthCurrency),
+      label: translate("Total Assets", "إجمالي الأصول"),
+      value: formatCurrencyLocalized(totalAssets, netWorthCurrency),
       tone: "positive",
     });
   }
 
   if (typeof totalLiabilities === "number") {
     currentMeta.push({
-      label: "Total Liabilities",
-      value: formatCurrency(totalLiabilities, netWorthCurrency),
+      label: translate("Total Liabilities", "إجمالي الالتزامات"),
+      value: formatCurrencyLocalized(totalLiabilities, netWorthCurrency),
       tone: "negative",
     });
   }
@@ -240,21 +264,21 @@ export default async function DashboardPage() {
     tone?: "default" | "positive" | "negative";
   }[] = [
     {
-      label: "Loans Given",
-      value: formatCurrency(outstandingGiven, totalNetWorthCurrency),
+      label: translate("Loans Given", "القروض الممنوحة"),
+      value: formatCurrencyLocalized(outstandingGiven, totalNetWorthCurrency),
       tone: "positive",
     },
     {
-      label: "Loans Received",
-      value: formatCurrency(outstandingReceived, totalNetWorthCurrency),
+      label: translate("Loans Received", "القروض المستلمة"),
+      value: formatCurrencyLocalized(outstandingReceived, totalNetWorthCurrency),
       tone: "negative",
     },
   ];
 
   if (outstandingGiven !== 0 || outstandingReceived !== 0) {
     totalMeta.push({
-      label: "Net Loan Impact",
-      value: formatCurrencyWithSign(loanImpact, totalNetWorthCurrency),
+      label: translate("Net Loan Impact", "الأثر الصافي للقروض"),
+      value: formatCurrencyWithSignLocalized(loanImpact, totalNetWorthCurrency),
       tone: loanImpact >= 0 ? "positive" : "negative",
     });
   }
@@ -267,29 +291,29 @@ export default async function DashboardPage() {
       : "negative";
 
   totalMeta.push({
-    label: "Change vs Current",
-    value: formatCurrencyWithSign(totalVsCurrent, totalNetWorthCurrency),
+    label: translate("Change vs Current", "التغير مقارنة بالقيمة الحالية"),
+    value: formatCurrencyWithSignLocalized(totalVsCurrent, totalNetWorthCurrency),
     tone: changeTone,
   });
 
   const netWorthTabs = [
     {
       id: "current",
-      label: "Current",
-      heading: "Current Net Worth",
-      amount: formatCurrency(netWorth.current, netWorthCurrency),
+      label: translate("Current", "الحالية"),
+      heading: translate("Current Net Worth", "صافي القيمة الحالية"),
+      amount: formatCurrencyLocalized(netWorth.current, netWorthCurrency),
       caption:
-        "Monthly snapshot ready to be replaced with live data once the backend is connected.",
-      lastUpdatedLabel: formatTimestamp(netWorth.lastUpdated),
+        translate("Monthly snapshot ready to be replaced with live data once the backend is connected.", "لقطة شهرية جاهزة للاستبدال ببيانات مباشرة فور ربط الواجهة الخلفية."),
+      lastUpdatedLabel: formatTimestampLocalized(netWorth.lastUpdated),
       meta: currentMeta,
     },
     {
       id: "total",
-      label: "Total",
-      heading: "Total Net Worth (Loans Included)",
-      amount: formatCurrency(totalNetWorthAmount, totalNetWorthCurrency),
-      caption: "Includes outstanding loans you have lent and borrowed.",
-      lastUpdatedLabel: formatTimestamp(
+      label: translate("Total", "الإجمالية"),
+      heading: translate("Total Net Worth (Loans Included)", "صافي القيمة الإجمالية (تشمل القروض)"),
+      amount: formatCurrencyLocalized(totalNetWorthAmount, totalNetWorthCurrency),
+      caption: translate("Includes outstanding loans you have lent and borrowed.", "تشمل القروض الممنوحة والمستلمة غير المسددة."),
+      lastUpdatedLabel: formatTimestampLocalized(
         netWorthWithLoans?.lastUpdated ?? netWorth.lastUpdated
       ),
       meta: totalMeta,
@@ -327,10 +351,13 @@ export default async function DashboardPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">
-            Dashboard
+            {translate("Dashboard", "لوحة التحكم")}
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            High-level overview of your accounts, transactions, and loans.
+            {translate(
+              "High-level overview of your accounts, transactions, and loans.",
+              "نظرة عامة على حساباتك ومعاملاتك وقروضك."
+            )}
           </p>
         </div>
         {/* Reports button temporarily disabled */}
@@ -353,12 +380,12 @@ export default async function DashboardPage() {
         )} */}
       </div>
 
-      <Widget title="Net Worth Overview">
+      <Widget title={translate("Net Worth Overview", "نظرة عامة على صافي الثروة")}>
         <NetWorthTabs tabs={netWorthTabs} />
       </Widget>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <Widget title="My Accounts">
+        <Widget title={translate("My Accounts", "حساباتي")}>
           {hasAccounts ? (
             <ul className="flex flex-col gap-3">
               {accounts.map((account) => (
@@ -372,7 +399,7 @@ export default async function DashboardPage() {
                     </p>
                   </div>
                   <p className="font-semibold text-slate-900 dark:text-slate-100">
-                    {formatCurrency(account.balance, account.currency ?? netWorthCurrency)}
+                    {formatCurrencyLocalized(account.balance, account.currency ?? netWorthCurrency)}
                   </p>
                 </li>
               ))}
@@ -380,10 +407,10 @@ export default async function DashboardPage() {
           ) : (
             <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
               <p className="font-medium text-slate-600 dark:text-slate-200">
-                No accounts yet.
+                {translate("No accounts yet.", "لا توجد حسابات حتى الآن.")}
               </p>
               <p className="mt-1">
-                Create your first account to start tracking balances and activity.
+                {translate("Create your first account to start tracking balances and activity.", "أنشئ حسابك الأول لبدء تتبع الأرصدة والحركة.")}
               </p>
             </div>
           )}
@@ -392,18 +419,18 @@ export default async function DashboardPage() {
               href="/accounts#add-account"
               className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              Add Account
+{translate("Add Account", "إضافة حساب")}
             </Link>
             <Link
               href="/transactions#new-transaction-client"
               className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              New Transaction
+{translate("New Transaction", "معاملة جديدة")}
             </Link>
           </div>
         </Widget>
 
-        <Widget title="Recent Transactions">
+        <Widget title={translate("Recent Transactions", "أحدث المعاملات")}>
           {hasTransactions ? (
             <ul className="flex flex-col gap-4">
               {recentTransactions.map((transaction) => {
@@ -417,21 +444,21 @@ export default async function DashboardPage() {
                   <li key={transaction.id} className="flex items-start justify-between gap-4 text-sm">
                     <div>
                       <p className="font-medium text-slate-800 dark:text-slate-100">
-                        {transaction.categoryName}
+                        {transaction.categoryName ?? transaction.categoryName ?? translate("Unknown category", "فئة غير معروفة")}
                       </p>
                       <p className="text-xs text-slate-400 dark:text-slate-500">
-                        {(transaction.description || "No description provided")} ·{" "}
-                        {transaction.accountName ?? "Unknown account"}
+                        {((transaction.description && transaction.description.trim()) ? transaction.description : translate("No description", "لا يوجد وصف"))} ·{" "}
+                        {transaction.accountName ?? translate("Unknown account", "حساب غير معروف")}
                       </p>
                       <p className="text-xs text-slate-400 dark:text-slate-500">
-                        {transaction.date
-                          ? new Date(transaction.date).toLocaleDateString()
+                        {(transaction.date ?? transaction.date)
+                          ? new Date(transaction.date ?? transaction.date).toLocaleDateString()
                           : "—"}
                       </p>
                     </div>
                     <p className={`font-semibold ${amountClass}`}>
                       {amountPrefix}
-                      {formatCurrency(
+                      {formatCurrencyLocalized(
                         Math.abs(transaction.amount ?? 0),
                         transaction.currency ?? netWorthCurrency
                       )}
@@ -444,47 +471,47 @@ export default async function DashboardPage() {
             <div className="flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
               <div>
                 <p className="font-semibold text-slate-700 dark:text-slate-200">
-                  No transactions yet.
+                  {translate("No transactions yet.", "لا توجد معاملات حتى الآن.")}
                 </p>
                 <p className="mt-1">
-                  Add your first transaction to populate recent activity and monthly spending.
+                  {translate("Add your first transaction to populate recent activity and monthly spending.", "أضف أول معاملة لك لعرض النشاط الحديث ومتابعة المصروفات الشهرية.")}
                 </p>
               </div>
               <Link
                 href="/transactions#new-transaction-client"
                 className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
               >
-                Add Transaction
+                {translate("Add Transaction", "إضافة معاملة")}
               </Link>
             </div>
           )}
         </Widget>
 
-        <Widget title="Active Loans">
+        <Widget title={translate("Active Loans", "القروض النشطة")}>
           {hasLoans ? (
             <ul className="flex flex-col gap-4 text-sm">
               {activeLoans.map((loan) => (
                 <li key={loan.id} className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-medium text-slate-800 dark:text-slate-100">
-                      {loan.name ?? loan.personName ?? "Untitled loan"}
+                      {loan.name ?? loan.personName ?? translate("Untitled loan", "قرض بدون اسم")}
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      {loan.direction === "received" ? "Borrowed from" : "Lent to"}{" "}
-                      {loan.personName ?? "Unknown party"}
+                      {loan.direction === "received" ? translate("Borrowed from", "تم الاقتراض من") : translate("Lent to", "تم الإقراض إلى")}{" "}
+                      {loan.personName ?? translate("Unknown party", "جهة غير معروفة")}
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500">
-                      Account: {loan.accountName ?? "Unassigned"}
+                      {translate("Account:", "الحساب:")} {loan.accountName ?? translate("Unassigned", "غير محدد")}
                     </p>
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-slate-900 dark:text-slate-100">
-                      {formatCurrency(loan.amount ?? 0, loan.currency ?? netWorthCurrency)}
+                      {formatCurrencyLocalized(loan.amount ?? 0, loan.currency ?? netWorthCurrency)}
                     </p>
                     <p className="text-[11px] text-slate-400 dark:text-slate-500">
                       {loan.startDate
-                        ? `Since ${new Date(loan.startDate).toLocaleDateString()}`
-                        : "Start date not set"}
+                        ? `${translate("Since", "منذ")} ${new Date(loan.startDate).toLocaleDateString()}`
+                        : translate("Start date not set", "تاريخ البداية غير محدد")}
                     </p>
                   </div>
                 </li>
@@ -494,17 +521,20 @@ export default async function DashboardPage() {
             <div className="flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
               <div>
                 <p className="font-semibold text-slate-700 dark:text-slate-200">
-                  No loans tracked yet.
+                  {translate("No loans tracked yet.", "لا توجد قروض مسجلة بعد.")}
                 </p>
                 <p className="mt-1">
-                  Add a loan record to monitor outstanding balances and due dates.
+                  {translate(
+                    "Add a loan record to monitor outstanding balances and due dates.",
+                    "أضف سجلاً للقرض لمتابعة الأرصدة المتبقية وتواريخ الاستحقاق."
+                  )}
                 </p>
               </div>
               <Link
                 href="/loans#add-loan-form"
                 className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
               >
-                Add Loan
+                {translate("Add Loan", "إضافة قرض")}
               </Link>
             </div>
           )}
@@ -521,7 +551,7 @@ export default async function DashboardPage() {
                   Total Monthly Spending
                 </p>
                 <p className="text-xl font-semibold text-slate-900 dark:text-slate-100">
-                  {formatCurrency(totalSpending, spendingCurrency)}
+                  {formatCurrencyLocalized(totalSpending, spendingCurrency)}
                 </p>
               </div>
               <ul className="flex flex-col gap-3 text-sm">
@@ -543,7 +573,7 @@ export default async function DashboardPage() {
                           </span>
                         </div>
                         <span className="font-semibold text-slate-900 dark:text-slate-100">
-                          {formatCurrency(item.value, spendingCurrency)}
+                          {formatCurrencyLocalized(item.value, spendingCurrency)}
                         </span>
                       </div>
                       <span className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">

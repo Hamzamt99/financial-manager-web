@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { DeleteData, UpdateData } from "@/lib/api";
+import { useLanguage } from "@/components/lang/LanguageContext";
 import type { Account } from "@/data/staticData";
 
 type CategoryOption = {
@@ -99,6 +100,7 @@ export default function TransactionActions({
   accounts,
   categories,
 }: TransactionActionsProps) {
+  const { isArabic } = useLanguage();
   const router = useRouter();
 
   const firstAccountId = useMemo(() => {
@@ -159,21 +161,21 @@ export default function TransactionActions({
 
   const handleSave = async () => {
     if (!form.type) {
-      setError("Type is required.");
+      setError(isArabic ? "النوع مطلوب." : "Type is required.");
       return;
     }
     if (!form.accountId) {
-      setError("Account is required.");
+      setError(isArabic ? "الحساب مطلوب." : "Account is required.");
       return;
     }
     if (!form.categoryId) {
-      setError("Category is required.");
+      setError(isArabic ? "الفئة مطلوبة." : "Category is required.");
       return;
     }
 
     const amount = parseFloat(form.amount || "0");
     if (Number.isNaN(amount)) {
-      setError("Amount must be a valid number.");
+      setError(isArabic ? "يجب أن يكون المبلغ رقمًا صحيحًا." : "Amount must be a valid number.");
       return;
     }
 
@@ -192,14 +194,14 @@ export default function TransactionActions({
       setOpen(false);
       router.refresh();
     } catch (err: any) {
-      setError(err?.message ?? "Failed to update transaction.");
+      setError(err?.message ?? (isArabic ? "تعذر تحديث المعاملة." : "Failed to update transaction."));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!confirm("Delete this transaction? This cannot be undone.")) {
+    if (!confirm(isArabic ? "هل تريد حذف هذه المعاملة؟ لا يمكن التراجع عن ذلك." : "Delete this transaction? This cannot be undone.")) {
       return;
     }
 
@@ -208,7 +210,7 @@ export default function TransactionActions({
       await DeleteData(`/api/transactions/${transaction.id}`);
       router.refresh();
     } catch (err: any) {
-      alert(err?.message ?? "Failed to delete transaction.");
+      alert(err?.message ?? (isArabic ? "تعذر حذف المعاملة." : "Failed to delete transaction."));
     } finally {
       setBusyAction(null);
     }
@@ -222,7 +224,7 @@ export default function TransactionActions({
           onClick={toggleOpen}
           className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
         >
-          {open ? "Close" : "Edit"}
+          {open ? (isArabic ? "إغلاق" : "Close") : (isArabic ? "تعديل" : "Edit")}
         </button>
         <button
           type="button"
@@ -230,7 +232,7 @@ export default function TransactionActions({
           disabled={busyAction === "delete"}
           className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-rose-700 disabled:opacity-60 dark:hover:bg-rose-500"
         >
-          {busyAction === "delete" ? "Deleting…" : "Delete"}
+          {busyAction === "delete" ? (isArabic ? "جارٍ الحذف..." : "Deleting…") : (isArabic ? "حذف" : "Delete")}
         </button>
       </div>
 
@@ -242,7 +244,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-type-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Type
+                النوع
               </label>
               <select
                 id={`transaction-type-${transaction.id}`}
@@ -251,9 +253,9 @@ export default function TransactionActions({
                 onChange={onChange}
                 className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               >
-                <option value="INCOME">Income</option>
-                <option value="EXPENSE">Expense</option>
-                <option value="TRANSFER">Transfer</option>
+                <option value="INCOME">دخل</option>
+                <option value="EXPENSE">مصروف</option>
+                <option value="TRANSFER">تحويل</option>
               </select>
             </div>
 
@@ -262,7 +264,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-amount-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Amount
+                المبلغ
               </label>
               <input
                 id={`transaction-amount-${transaction.id}`}
@@ -280,7 +282,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-category-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Category
+                الفئة
               </label>
               <select
                 id={`transaction-category-${transaction.id}`}
@@ -290,7 +292,7 @@ export default function TransactionActions({
                 className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               >
                 {categories.length === 0 ? (
-                  <option value="">No categories available</option>
+                  <option value="">لا توجد فئات متاحة</option>
                 ) : (
                   categories.map((category) => (
                     <option key={category.id} value={String(category.id)}>
@@ -306,7 +308,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-account-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Account
+                الحساب
               </label>
               <select
                 id={`transaction-account-${transaction.id}`}
@@ -328,7 +330,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-date-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Date &amp; Time
+                التاريخ والوقت
               </label>
               <input
                 id={`transaction-date-${transaction.id}`}
@@ -345,7 +347,7 @@ export default function TransactionActions({
                 htmlFor={`transaction-description-${transaction.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Description
+                الوصف
               </label>
               <textarea
                 id={`transaction-description-${transaction.id}`}
@@ -370,14 +372,14 @@ export default function TransactionActions({
               disabled={saving}
               className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
-              {saving ? "Saving…" : "Save Changes"}
+              {saving ? "جارٍ الحفظ..." : "حفظ التغييرات"}
             </button>
             <button
               type="button"
               onClick={toggleOpen}
               className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              Cancel
+              إلغاء
             </button>
           </div>
         </div>

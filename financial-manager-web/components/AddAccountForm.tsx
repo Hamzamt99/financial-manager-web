@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AddData } from "@/lib/api";
+import { useLanguage } from "@/components/lang/LanguageContext";
 
 type FormState = {
   name: string;
@@ -13,6 +14,7 @@ type FormState = {
 
 export default function AddAccountForm() {
   const router = useRouter();
+  const { isArabic } = useLanguage();
   const [form, setForm] = useState<FormState>({
     name: "",
     type: "WALLET",
@@ -33,7 +35,7 @@ export default function AddAccountForm() {
     setSuccess(null);
 
     if (!form.name.trim()) {
-      setError("Account name is required.");
+      setError(isArabic ? "اسم الحساب مطلوب." : "Account name is required.");
       return;
     }
 
@@ -48,17 +50,18 @@ export default function AddAccountForm() {
 
     try {
       // generic POST that returns the created account typed as `any` (or better strongly-type with your Account type)
-      const created = await AddData<any>("/api/accounts", payload);
+      await AddData<any>("/api/accounts", payload);
 
-      // If API returns the created resource, created will be truthy.
-      setSuccess("Account created successfully.");
+      setSuccess(isArabic ? "تم إنشاء الحساب بنجاح." : "Account created successfully.");
       setForm({ name: "", type: "WALLET", initialBalance: "0.00", currency: "USD" });
 
       // Refresh to re-run server component fetch
       router.refresh();
     } catch (err: any) {
       console.error("Create account failed:", err);
-      setError(err?.message ?? "Failed to create account.");
+      setError(
+        err?.message ?? (isArabic ? "تعذر إنشاء الحساب." : "Failed to create account.")
+      );
     } finally {
       setLoading(false);
     }
@@ -71,7 +74,7 @@ export default function AddAccountForm() {
           htmlFor="account-name"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Account Name
+          {isArabic ? "اسم الحساب" : "Account Name"}
         </label>
         <input
           id="account-name"
@@ -79,7 +82,7 @@ export default function AddAccountForm() {
           value={form.name}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="e.g. Emergency Fund"
+          placeholder={isArabic ? "مثال: صندوق الطوارئ" : "e.g. Emergency Fund"}
           required
         />
       </div>
@@ -89,7 +92,7 @@ export default function AddAccountForm() {
           htmlFor="account-type"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Account Type
+          {isArabic ? "نوع الحساب" : "Account Type"}
         </label>
         <select
           id="account-type"
@@ -98,10 +101,10 @@ export default function AddAccountForm() {
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         >
-          <option value="WALLET">Wallet / Cash</option>
-          <option value="SAVINGS">Savings</option>
-          <option value="INVESTMENT">Investment</option>
-          <option value="CREDIT">Credit</option>
+          <option value="WALLET">{isArabic ? "محفظة / نقد" : "Wallet / Cash"}</option>
+          <option value="SAVINGS">{isArabic ? "ادخار" : "Savings"}</option>
+          <option value="INVESTMENT">{isArabic ? "استثمار" : "Investment"}</option>
+          <option value="CREDIT">{isArabic ? "بطاقة ائتمان" : "Credit"}</option>
         </select>
       </div>
 
@@ -110,7 +113,7 @@ export default function AddAccountForm() {
           htmlFor="initial-balance"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Initial Balance
+          {isArabic ? "الرصيد الافتتاحي" : "Initial Balance"}
         </label>
         <input
           id="initial-balance"
@@ -129,7 +132,7 @@ export default function AddAccountForm() {
           htmlFor="currency"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Currency
+          {isArabic ? "العملة" : "Currency"}
         </label>
         <input
           id="currency"
@@ -147,7 +150,7 @@ export default function AddAccountForm() {
           disabled={loading}
           className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
-          {loading ? "Saving…" : "Save Account"}
+          {loading ? (isArabic ? "جارٍ الحفظ..." : "Saving…") : isArabic ? "حفظ الحساب" : "Save Account"}
         </button>
 
         {success ? (

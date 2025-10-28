@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getAuthToken, logout } from "@/lib/api";
 import ThemeToggle from "@/components/theme/ThemeToggle";
-
-const navItems = [
-  { href: "/", label: "Dashboard" },
-  { href: "/accounts", label: "Accounts" },
-  { href: "/transactions", label: "Transactions" },
-  { href: "/categories", label: "Categories" },
-  { href: "/loans", label: "Loans" },
-  // { href: "/reports", label: "Reports" },
-];
+import LanguageToggle from "@/components/lang/LanguageToggle";
+import { useLanguage } from "@/components/lang/LanguageContext";
 
 export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -25,6 +18,18 @@ export function Header() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const pathname = usePathname();
   const router = useRouter();
+  const { isArabic } = useLanguage();
+
+  const navItems = useMemo(
+    () => [
+      { href: "/", label: isArabic ? "لوحة التحكم" : "Dashboard" },
+      { href: "/accounts", label: isArabic ? "الحسابات" : "Accounts" },
+      { href: "/transactions", label: isArabic ? "المعاملات" : "Transactions" },
+      { href: "/categories", label: isArabic ? "الفئات" : "Categories" },
+      { href: "/loans", label: isArabic ? "القروض" : "Loans" },
+    ],
+    [isArabic]
+  );
 
   useEffect(() => {
     setPortalTarget(document.body);
@@ -108,7 +113,9 @@ export function Header() {
       router.refresh();
     } catch (error) {
       console.error("Logout failed:", error);
-      setLogoutError("Unable to log out. Please try again.");
+      setLogoutError(
+        isArabic ? "تعذر تسجيل الخروج. حاول مرة أخرى." : "Unable to log out. Please try again."
+      );
     } finally {
       setIsLoggingOut(false);
     }
@@ -122,7 +129,7 @@ export function Header() {
           className="text-lg font-semibold text-slate-900 transition-colors duration-200 dark:text-slate-100"
           onClick={closeMenu}
         >
-          Financial Manager
+          {isArabic ? "مدير المالية" : "Financial Manager"}
         </Link>
         <div className="hidden items-center gap-3 md:flex">
           <nav className="flex items-center gap-1 text-sm font-medium text-slate-600 dark:text-slate-300">
@@ -143,6 +150,7 @@ export function Header() {
               );
             })}
           </nav>
+          <LanguageToggle />
           <ThemeToggle />
           {isAuthenticated ? (
             <button
@@ -150,7 +158,7 @@ export function Header() {
               onClick={openLogoutConfirm}
               className="inline-flex items-center justify-center rounded-full border border-slate-200 px-3 py-1 text-sm font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:text-slate-200 dark:hover:border-rose-500 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
             >
-              Log out
+              {isArabic ? "تسجيل الخروج" : "Log out"}
             </button>
           ) : null}
         </div>
@@ -158,10 +166,14 @@ export function Header() {
           type="button"
           className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 text-slate-700 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800 md:hidden"
           onClick={toggleMenu}
-          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={
+            isMenuOpen
+              ? isArabic ? "إغلاق قائمة التنقل" : "Close navigation menu"
+              : isArabic ? "فتح قائمة التنقل" : "Open navigation menu"
+          }
           aria-expanded={isMenuOpen}
         >
-          <span className="sr-only">Menu</span>
+          <span className="sr-only">{isArabic ? "القائمة" : "Menu"}</span>
           <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
             <g
               className={`origin-center transition-transform duration-150 ${
@@ -206,14 +218,16 @@ export function Header() {
             aria-hidden={!isMenuOpen}
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Menu</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                {isArabic ? "القائمة" : "Menu"}
+              </p>
               <button
                 type="button"
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
                 onClick={closeMenu}
-                aria-label="Close menu"
+                aria-label={isArabic ? "إغلاق القائمة" : "Close menu"}
               >
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">{isArabic ? "إغلاق القائمة" : "Close menu"}</span>
                 <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
                   <path
                     d="M6 6l12 12M18 6L6 18"
@@ -240,25 +254,32 @@ export function Header() {
                   >
                     {item.label}
                     {isActive ? (
-                      <span className="text-[10px] uppercase tracking-wide">Active</span>
+                      <span className="text-[10px] uppercase tracking-wide">
+                        {isArabic ? "نشط" : "Active"}
+                      </span>
                     ) : null}
                   </Link>
                 );
               })}
             </nav>
             <div className="flex flex-col gap-3 border-t border-slate-200 px-5 py-4 dark:border-slate-800">
-              <ThemeToggle />
+              <div className="flex items-center gap-2">
+                <LanguageToggle />
+                <ThemeToggle />
+              </div>
               {isAuthenticated ? (
                 <button
                   type="button"
                   onClick={openLogoutConfirm}
                   className="flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
                 >
-                  Log out
+                  {isArabic ? "تسجيل الخروج" : "Log out"}
                 </button>
               ) : null}
               <p className="mt-3 text-xs text-slate-400 dark:text-slate-500">
-                Future backend endpoints will power these views.
+                {isArabic
+                  ? "ستدعم واجهات برمجة التطبيقات المستقبلية هذه الشاشات."
+                  : "Future backend endpoints will power these views."}
               </p>
             </div>
           </aside>
@@ -283,10 +304,12 @@ export function Header() {
                     id="logout-dialog-title"
                     className="text-lg font-semibold text-slate-900 dark:text-slate-100"
                   >
-                    Sign out?
+                    {isArabic ? "هل تريد تسجيل الخروج؟" : "Sign out?"}
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
-                    You&apos;ll need to sign in again to manage your finances. Are you sure you want to log out?
+                    {isArabic
+                      ? "ستحتاج إلى تسجيل الدخول مرة أخرى لإدارة أمورك المالية. هل أنت متأكد من رغبتك في تسجيل الخروج؟"
+                      : "You'll need to sign in again to manage your finances. Are you sure you want to log out?"}
                   </p>
                   {logoutError ? (
                     <p className="text-sm text-rose-500 dark:text-rose-300">{logoutError}</p>
@@ -299,7 +322,7 @@ export function Header() {
                     className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500 dark:hover:bg-slate-800"
                     disabled={isLoggingOut}
                   >
-                    Cancel
+                    {isArabic ? "إلغاء" : "Cancel"}
                   </button>
                   <button
                     type="button"
@@ -307,7 +330,9 @@ export function Header() {
                     className="inline-flex items-center justify-center rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-500 dark:hover:bg-rose-400 disabled:opacity-70"
                     disabled={isLoggingOut}
                   >
-                    {isLoggingOut ? "Signing out…" : "Log out"}
+                    {isLoggingOut
+                      ? isArabic ? "جاري تسجيل الخروج..." : "Signing out…"
+                      : isArabic ? "تسجيل الخروج" : "Log out"}
                   </button>
                 </div>
               </div>

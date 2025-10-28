@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { getAuthToken } from "@/lib/api";
+import { useLanguage } from "@/components/lang/LanguageContext";
 
 type QuickAction = {
   label: string;
@@ -10,32 +11,42 @@ type QuickAction = {
   href: string;
 };
 
-const ACTIONS: QuickAction[] = [
-  {
-    label: "Add account",
-    description: "Create a new account record",
-    href: "/accounts#add-account",
-  },
-  {
-    label: "Add loan",
-    description: "Capture loan details and reminders",
-    href: "/loans#add-loan-form",
-  },
-  {
-    label: "Add transaction",
-    description: "Log income, expenses, or transfers",
-    href: "/transactions#new-transaction-client",
-  },
-];
-
 export default function QuickActionsFab() {
   const router = useRouter();
   const pathname = usePathname();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+  const { isArabic } = useLanguage();
 
-  const hasActions = useMemo(() => ACTIONS.length > 0, []);
+  const actions = useMemo<QuickAction[]>(
+    () => [
+      {
+        label: isArabic ? "إضافة حساب" : "Add account",
+        description: isArabic
+          ? "إنشاء سجل حساب جديد"
+          : "Create a new account record",
+        href: "/accounts#add-account",
+      },
+      {
+        label: isArabic ? "إضافة قرض" : "Add loan",
+        description: isArabic
+          ? "تسجيل تفاصيل القرض والتنبيهات"
+          : "Capture loan details and reminders",
+        href: "/loans#add-loan-form",
+      },
+      {
+        label: isArabic ? "إضافة معاملة" : "Add transaction",
+        description: isArabic
+          ? "تسجيل الدخل أو المصروفات أو التحويلات"
+          : "Log income, expenses, or transfers",
+        href: "/transactions#new-transaction-client",
+      },
+    ],
+    [isArabic]
+  );
+
+  const hasActions = useMemo(() => actions.length > 0, [actions]);
 
   useEffect(() => {
     let active = true;
@@ -82,11 +93,11 @@ export default function QuickActionsFab() {
   }, [pathname]);
 
   useEffect(() => {
-    ACTIONS.forEach((action) => {
+    actions.forEach((action) => {
       const [path] = action.href.split("#");
       router.prefetch(path || action.href);
     });
-  }, [router]);
+  }, [router, actions]);
 
   if (!isAuthenticated || !hasActions) {
     return null;
@@ -106,13 +117,13 @@ export default function QuickActionsFab() {
         <div
           className="w-60 overflow-hidden rounded-2xl border border-slate-200 bg-white/95 shadow-2xl backdrop-blur dark:border-slate-700 dark:bg-slate-900/95"
           role="menu"
-          aria-label="Quick actions"
+            aria-label={isArabic ? "إجراءات سريعة" : "Quick actions"}
         >
           <div className="border-b border-slate-100 px-4 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-slate-400 dark:border-slate-800 dark:text-slate-500">
-            Quick actions
+            {isArabic ? "إجراءات سريعة" : "Quick actions"}
           </div>
           <ul className="flex flex-col p-2">
-            {ACTIONS.map((action) => (
+            {actions.map((action) => (
               <li key={action.href}>
                 <button
                   type="button"
@@ -139,7 +150,7 @@ export default function QuickActionsFab() {
         className="group inline-flex h-14 w-14 items-center justify-center rounded-full bg-slate-900 text-white shadow-xl transition hover:scale-105 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:ring-sky-500 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 dark:focus-visible:ring-offset-slate-900"
         aria-haspopup="true"
         aria-expanded={isOpen}
-        aria-label="Toggle quick actions"
+        aria-label={isArabic ? "تبديل الإجراءات السريعة" : "Toggle quick actions"}
       >
         <svg
           className="h-6 w-6 transition-transform duration-200 group-hover:rotate-90"

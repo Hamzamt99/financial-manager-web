@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "@/components/lang/LanguageContext";
 import { useRouter } from "next/navigation";
 import { AddData } from "@/lib/api";
 import type { Account } from "@/data/staticData";
@@ -41,6 +42,7 @@ function toLocalYYYYMMDDTHHMMSS(input: string | Date) {
 
 export default function AddLoanForm({ accounts }: Props) {
   const router = useRouter();
+  const { isArabic } = useLanguage();
   const [form, setForm] = useState<FormState>({
     personName: "",
     loanType: "",            // REQUIRED (enum)
@@ -80,27 +82,27 @@ export default function AddLoanForm({ accounts }: Props) {
     setSuccess(null);
 
     if (!form.personName.trim()) {
-      setError("Person name is required.");
+      setError(isArabic ? "اسم الشخص مطلوب." : "Person name is required.");
       return;
     }
     if (!form.loanType) {
-      setError("Loan type is required.");
+      setError(isArabic ? "نوع القرض مطلوب." : "Loan type is required.");
       return;
     }
 
     const principal = parseFloat(form.principalAmount || "0");
     if (Number.isNaN(principal) || principal <= 0) {
-      setError("Principal amount must be a positive number.");
+      setError(isArabic ? "يجب أن يكون مبلغ القرض رقمًا موجبًا." : "Principal amount must be a positive number.");
       return;
     }
     if (!form.accountId) {
-      setError("Account is required.");
+      setError(isArabic ? "الحساب مطلوب." : "Account is required.");
       return;
     }
 
     const formattedLoanDate = toLocalYYYYMMDDTHHMMSS(form.loanDate);
     if (!formattedLoanDate) {
-      setError("Loan date is invalid.");
+      setError(isArabic ? "تاريخ القرض غير صالح." : "Loan date is invalid.");
       return;
     }
     const formattedDueDate = form.dueDate
@@ -122,7 +124,7 @@ export default function AddLoanForm({ accounts }: Props) {
       };
 
       await AddData<any>("/api/loans", payload);
-      setSuccess("Loan saved.");
+      setSuccess(isArabic ? "تم حفظ القرض." : "Loan saved.");
       setForm({
         personName: "",
         loanType: "",
@@ -136,7 +138,7 @@ export default function AddLoanForm({ accounts }: Props) {
       router.refresh();
     } catch (err: any) {
       console.error("Create loan failed:", err);
-      setError(err?.message ?? "Failed to create loan.");
+      setError(err?.message ?? (isArabic ? "تعذر إنشاء القرض." : "Failed to create loan."));
   } finally {
     setLoading(false);
   }
@@ -146,9 +148,9 @@ export default function AddLoanForm({ accounts }: Props) {
     return (
       <div className="flex flex-col gap-4 rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
         <div>
-          <p className="text-base font-semibold">Add an account first</p>
+          <p className="text-base font-semibold">{isArabic ? "أضف حسابًا أولاً" : "Add an account first"}</p>
           <p className="mt-1 text-sm">
-            Loans must be linked to an account. Create an account before recording a loan.
+            {isArabic ? "يجب ربط القروض بحساب. أنشئ حسابًا قبل تسجيل القرض." : "Loans must be linked to an account. Create an account before recording a loan."}
           </p>
         </div>
         <button
@@ -156,7 +158,7 @@ export default function AddLoanForm({ accounts }: Props) {
           onClick={() => router.push("/accounts#add-account")}
           className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
-          Go to Add Account
+          {isArabic ? "الانتقال إلى إضافة حساب" : "Go to Add Account"}
         </button>
       </div>
     );
@@ -169,7 +171,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="personName"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Person Name
+          {isArabic ? "اسم الشخص" : "Person Name"}
         </label>
         <input
           id="personName"
@@ -177,7 +179,7 @@ export default function AddLoanForm({ accounts }: Props) {
           value={form.personName}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="e.g. John Doe"
+          placeholder={isArabic ? "مثال: محمد علي" : "e.g. John Doe"}
           required
         />
       </div>
@@ -187,7 +189,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="loanType"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Loan Type
+          {isArabic ? "نوع القرض" : "Loan Type"}
         </label>
         <select
           id="loanType"
@@ -197,10 +199,10 @@ export default function AddLoanForm({ accounts }: Props) {
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         >
-          <option value="" disabled>Select loan type</option>
+          <option value="" disabled>{isArabic ? "اختر نوع القرض" : "Select loan type"}</option>
           {/* Adjust these options to exactly match Loan.LoanType on the backend */}
-          <option value="LENT">Given (You lent money)</option>
-          <option value="BORROWED">Received (You borrowed money)</option>
+          <option value="LENT">{isArabic ? "ممنوح (أعرت المال)" : "Given (You lent money)"}</option>
+          <option value="BORROWED">{isArabic ? "مستلم (اقترضت المال)" : "Received (You borrowed money)"}</option>
           {/* Example additional types if you have them:
           <option value="PERSONAL">Personal</option>
           <option value="BUSINESS">Business</option>
@@ -213,7 +215,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="principalAmount"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Principal Amount
+          {isArabic ? "المبلغ الأساسي" : "Principal Amount"}
         </label>
         <input
           id="principalAmount"
@@ -233,7 +235,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="accountId"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Account
+          {isArabic ? "الحساب" : "Account"}
         </label>
         <select
           id="accountId"
@@ -243,7 +245,7 @@ export default function AddLoanForm({ accounts }: Props) {
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         >
-          <option value="" disabled>Select account</option>
+          <option value="" disabled>{isArabic ? "اختر الحساب" : "Select account"}</option>
           {accounts.map((account) => (
             <option key={account.id} value={String(account.id)}>
               {account.name}
@@ -257,7 +259,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="loanDate"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Loan Date & Time
+          {isArabic ? "تاريخ ووقت القرض" : "Loan Date & Time"}
         </label>
         <input
           id="loanDate"
@@ -269,7 +271,7 @@ export default function AddLoanForm({ accounts }: Props) {
           required
         />
         <p className="text-xs text-slate-400 dark:text-slate-500">
-          Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).
+          {isArabic ? "يُرسل بالتنسيق" : "Sent as"} <code>YYYY-MM-DDTHH:mm:ss</code> {isArabic ? "(بالتوقيت المحلي)." : "(local time)."}
         </p>
       </div>
 
@@ -278,7 +280,7 @@ export default function AddLoanForm({ accounts }: Props) {
           htmlFor="dueDate"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Due Date & Time (optional)
+          {isArabic ? "تاريخ ووقت الاستحقاق (اختياري)" : "Due Date & Time (optional)"}
         </label>
         <input
           id="dueDate"
@@ -289,7 +291,7 @@ export default function AddLoanForm({ accounts }: Props) {
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
         />
         <p className="text-xs text-slate-400 dark:text-slate-500">
-          Sent as <code>YYYY-MM-DDTHH:mm:ss</code> (local time).
+          {isArabic ? "يُرسل بالتنسيق" : "Sent as"} <code>YYYY-MM-DDTHH:mm:ss</code> {isArabic ? "(بالتوقيت المحلي)." : "(local time)."}
         </p>
       </div>
 
@@ -299,7 +301,7 @@ export default function AddLoanForm({ accounts }: Props) {
             htmlFor="email"
             className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
-            Email (optional)
+            {isArabic ? "البريد الإلكتروني (اختياري)" : "Email (optional)"}
           </label>
           <input
             id="email"
@@ -307,7 +309,7 @@ export default function AddLoanForm({ accounts }: Props) {
             type="email"
             value={form.email}
             onChange={onChange}
-            placeholder="john.doe@example.com"
+            placeholder={isArabic ? "example@domain.com" : "john.doe@example.com"}
             className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           />
         </div>
@@ -316,14 +318,14 @@ export default function AddLoanForm({ accounts }: Props) {
             htmlFor="phoneNumber"
             className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
-            Phone (optional)
+            {isArabic ? "رقم الهاتف (اختياري)" : "Phone (optional)"}
           </label>
           <input
             id="phoneNumber"
             name="phoneNumber"
             value={form.phoneNumber}
             onChange={onChange}
-            placeholder="+96279XXXXXXX"
+            placeholder={isArabic ? "+96279XXXXXXX" : "+96279XXXXXXX"}
             className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           />
         </div>
@@ -335,7 +337,7 @@ export default function AddLoanForm({ accounts }: Props) {
           disabled={loading}
           className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
-          {loading ? "Saving…" : "Save Loan"}
+          {loading ? (isArabic ? "جارٍ الحفظ..." : "Saving…") : isArabic ? "حفظ القرض" : "Save Loan"}
         </button>
 
         {success ? (

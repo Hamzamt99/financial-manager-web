@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DeleteData, UpdateData } from "@/lib/api";
+import { useLanguage } from "@/components/lang/LanguageContext";
 
 type CategoryDto = {
   id: string | number;
@@ -33,6 +34,7 @@ type CategoryActionsProps = {
 };
 
 export default function CategoryActions({ category }: CategoryActionsProps) {
+  const { isArabic } = useLanguage();
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -66,7 +68,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
 
   const handleSave = async () => {
     if (!form.name.trim()) {
-      setError("Category name is required.");
+      setError(isArabic ? "اسم الفئة مطلوب." : "Category name is required.");
       return;
     }
 
@@ -80,14 +82,14 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
       setOpen(false);
       router.refresh();
     } catch (err: any) {
-      setError(err?.message ?? "Failed to update category.");
+      setError(err?.message ?? (isArabic ? "تعذر تحديث الفئة." : "Failed to update category."));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async () => {
-    if (!confirm(`Delete the category "${form.name || category.name}"?`)) {
+    if (!confirm(isArabic ? `هل تريد حذف الفئة "${form.name || category.name}"؟` : `Delete the category "${form.name || category.name}"?`)) {
       return;
     }
 
@@ -96,7 +98,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
       await DeleteData(`/api/categories/${category.id}`);
       router.refresh();
     } catch (err: any) {
-      alert(err?.message ?? "Failed to delete category.");
+      alert(err?.message ?? (isArabic ? "تعذر حذف الفئة." : "Failed to delete category."));
     } finally {
       setBusyAction(null);
     }
@@ -110,7 +112,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
           onClick={toggleOpen}
           className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
         >
-          {open ? "Close" : "Edit"}
+          {open ? (isArabic ? "إغلاق" : "Close") : (isArabic ? "تعديل" : "Edit")}
         </button>
         <button
           type="button"
@@ -118,7 +120,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
           disabled={busyAction === "delete"}
           className="rounded-full bg-rose-600 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-rose-700 disabled:opacity-60 dark:hover:bg-rose-500"
         >
-          {busyAction === "delete" ? "Deleting…" : "Delete"}
+          {busyAction === "delete" ? (isArabic ? "جارٍ الحذف..." : "Deleting…") : (isArabic ? "حذف" : "Delete")}
         </button>
       </div>
 
@@ -130,7 +132,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
                 htmlFor={`category-name-${category.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Category Name
+                {isArabic ? "اسم الفئة" : "Category Name"}
               </label>
               <input
                 id={`category-name-${category.id}`}
@@ -146,7 +148,7 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
                 htmlFor={`category-type-${category.id}`}
                 className="text-[11px] font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
-                Type
+                {isArabic ? "النوع" : "Type"}
               </label>
               <select
                 id={`category-type-${category.id}`}
@@ -155,8 +157,8 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
                 onChange={onChange}
                 className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
               >
-                <option value="INCOME">Income</option>
-                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">{isArabic ? "دخل" : "Income"}</option>
+                <option value="EXPENSE">{isArabic ? "مصروف" : "Expense"}</option>
               </select>
             </div>
           </div>
@@ -174,14 +176,14 @@ export default function CategoryActions({ category }: CategoryActionsProps) {
               disabled={saving}
               className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
             >
-              {saving ? "Saving…" : "Save Changes"}
+              {saving ? (isArabic ? "جارٍ الحفظ..." : "Saving…") : isArabic ? "حفظ التغييرات" : "Save Changes"}
             </button>
             <button
               type="button"
               onClick={toggleOpen}
               className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
-              Cancel
+              إلغاء
             </button>
           </div>
         </div>

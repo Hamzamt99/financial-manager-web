@@ -14,6 +14,7 @@ type AuthLayoutProps = {
   children: ReactNode;
   highlight?: AuthHighlight;
   tip?: string;
+  isArabic?: boolean;
 };
 
 export default function AuthLayout({
@@ -22,6 +23,7 @@ export default function AuthLayout({
   children,
   highlight,
   tip,
+  isArabic = false,
 }: AuthLayoutProps) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
@@ -72,7 +74,11 @@ export default function AuthLayout({
           <section className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white/95 p-8 shadow-xl backdrop-blur-sm sm:p-10 lg:p-12 dark:border-slate-800 dark:bg-slate-900/95">
             <div className="pointer-events-none absolute inset-x-6 top-0 h-40 rounded-b-[4rem] bg-gradient-to-br from-sky-400/25 via-sky-200/15 to-transparent blur-3xl dark:from-sky-500/18 dark:via-slate-800/35" />
             <div className="relative">
-              <div className="mb-8 space-y-3 text-center lg:text-left">
+              <div
+                className={`mb-8 space-y-3 text-center ${
+                  isArabic ? "lg:text-right" : "lg:text-left"
+                }`}
+              >
                 <h1 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                   {title}
                 </h1>

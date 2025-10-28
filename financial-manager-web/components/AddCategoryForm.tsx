@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useLanguage } from "@/components/lang/LanguageContext";
 import { useRouter } from "next/navigation";
 import { AddData } from "@/lib/api";
 
@@ -12,6 +13,7 @@ type FormState = {
 
 export default function AddCategoryForm() {
   const router = useRouter();
+  const { isArabic } = useLanguage();
   const [form, setForm] = useState<FormState>({ name: "", type: "", description: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,11 +29,11 @@ export default function AddCategoryForm() {
     setSuccess(null);
 
     if (!form.name.trim()) {
-      setError("Category name is required.");
+      setError(isArabic ? "اسم الفئة مطلوب." : "Category name is required.");
       return;
     }
     if (!form.type) {
-      setError("Category type is required.");
+      setError(isArabic ? "نوع الفئة مطلوب." : "Category type is required.");
       return;
     }
 
@@ -46,13 +48,13 @@ export default function AddCategoryForm() {
 
     try {
       await AddData<any>("/api/categories", payload);
-      setSuccess("Category created.");
+      setSuccess(isArabic ? "تم إنشاء الفئة." : "Category created.");
       setForm({ name: "", type: "", description: "" });
       // refresh server-side data (re-run server fetch)
       router.refresh();
     } catch (err: any) {
       console.error("Create category failed:", err);
-      setError(err?.message ?? "Failed to create category.");
+      setError(err?.message ?? (isArabic ? "تعذر إنشاء الفئة." : "Failed to create category."));
     } finally {
       setLoading(false);
     }
@@ -65,7 +67,7 @@ export default function AddCategoryForm() {
           htmlFor="category-name"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Category Name
+          {isArabic ? "اسم الفئة" : "Category Name"}
         </label>
         <input
           id="category-name"
@@ -73,7 +75,7 @@ export default function AddCategoryForm() {
           value={form.name}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="e.g. Subscriptions"
+          placeholder={isArabic ? "مثال: الاشتراكات" : "e.g. Subscriptions"}
           required
         />
       </div>
@@ -83,7 +85,7 @@ export default function AddCategoryForm() {
           htmlFor="category-type"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Category Type
+          {isArabic ? "نوع الفئة" : "Category Type"}
         </label>
         <select
           id="category-type"
@@ -94,10 +96,10 @@ export default function AddCategoryForm() {
           required
         >
           <option value="" disabled>
-            Select type
+            {isArabic ? "اختر النوع" : "Select type"}
           </option>
-          <option value="INCOME">Income</option>
-          <option value="EXPENSE">Expense</option>
+          <option value="INCOME">{isArabic ? "دخل" : "Income"}</option>
+          <option value="EXPENSE">{isArabic ? "مصروف" : "Expense"}</option>
         </select>
       </div>
 
@@ -106,7 +108,7 @@ export default function AddCategoryForm() {
           htmlFor="description"
           className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
         >
-          Description
+          {isArabic ? "الوصف" : "Description"}
         </label>
         <input
           id="description"
@@ -114,7 +116,7 @@ export default function AddCategoryForm() {
           value={form.description}
           onChange={onChange}
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:focus:border-slate-500 dark:focus:ring-slate-700"
-          placeholder="e.g. Recurring bills"
+          placeholder={isArabic ? "مثال: الفواتير المتكررة" : "e.g. Recurring bills"}
           required
         />
       </div>
@@ -125,7 +127,7 @@ export default function AddCategoryForm() {
           disabled={loading}
           className="mt-2 inline-flex items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
         >
-          {loading ? "Saving…" : "Save Category"}
+          {loading ? (isArabic ? "جارٍ الحفظ..." : "Saving…") : isArabic ? "حفظ الفئة" : "Save Category"}
         </button>
 
         {success ? (

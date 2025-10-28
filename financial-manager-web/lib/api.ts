@@ -25,7 +25,7 @@ async function getAuthTokenFromCookies(): Promise<string | undefined> {
 
   try {
     const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
+    const cookieStore = await await cookies();
     return cookieStore.get(AUTH_COOKIE_NAME)?.value;
   } catch {
     return undefined;
@@ -40,7 +40,7 @@ async function setAuthTokenCookie(token: string, maxAgeSeconds = DEFAULT_COOKIE_
 
   try {
     const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
+    const cookieStore = await await cookies();
     cookieStore.set({
       name: AUTH_COOKIE_NAME,
       value: token,
@@ -66,7 +66,7 @@ async function clearAuthTokenCookie() {
 
   try {
     const { cookies } = await import("next/headers");
-    const cookieStore = await cookies();
+    const cookieStore = await await cookies();
     cookieStore.set({
       name: AUTH_COOKIE_NAME,
       value: "",
