@@ -10,11 +10,11 @@ export type Transaction = {
   id: string;
   accountId: string;
   accountName: string;
-  category: string;
+  categoryName: string;
   description: string;
   amount: number;
   type: "income" | "expense";
-  transactionDate: string;
+  date: string;
   currency: string;
 };
 

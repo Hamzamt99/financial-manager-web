@@ -83,7 +83,7 @@ function buildSpendingBreakdown(
   const categorySpending = expenseTransactions.reduce(
     (acc, transaction) => {
       const amount = Math.abs(transaction.amount);
-      acc[transaction.category] = (acc[transaction.category] ?? 0) + amount;
+      acc[transaction.categoryName] = (acc[transaction.categoryName] ?? 0) + amount;
       return acc;
     },
     {} as Record<string, number>
@@ -316,6 +316,12 @@ export default async function DashboardPage() {
       categoryColors[item.label] ?? fallbackColors[index % fallbackColors.length],
   }));
 
+  const hasAccounts = accounts.length > 0;
+  const hasTransactions = recentTransactions.length > 0;
+  const hasLoans = activeLoans.length > 0;
+  const hasSpendingData = spendingChartData.length > 0 && totalSpending > 0;
+  const canViewReports = hasTransactions || hasLoans || hasSpendingData;
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex items-start justify-between gap-4">
@@ -327,12 +333,24 @@ export default async function DashboardPage() {
             High-level overview of your accounts, transactions, and loans.
           </p>
         </div>
-        <Link
-          href="/reports"
-          className="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 sm:inline-flex"
-        >
-          View Reports
-        </Link>
+        {/* Reports button temporarily disabled */}
+        {/* {canViewReports ? (
+          <Link
+            href="/reports"
+            className="hidden rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200 sm:inline-flex"
+          >
+            View Reports
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="hidden cursor-not-allowed rounded-full bg-slate-200 px-4 py-2 text-sm font-medium text-slate-500 opacity-80 sm:inline-flex dark:bg-slate-800 dark:text-slate-400"
+            title="Add transactions or loans to unlock reports."
+          >
+            View Reports
+          </button>
+        )} */}
       </div>
 
       <Widget title="Net Worth Overview">
@@ -341,23 +359,34 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Widget title="My Accounts">
-          <ul className="flex flex-col gap-3">
-            {accounts.map((account) => (
-              <li key={account.id} className="flex items-center justify-between text-sm">
-                <div>
-                  <p className="font-medium text-slate-800 dark:text-slate-100">
-                    {account.name}
+          {hasAccounts ? (
+            <ul className="flex flex-col gap-3">
+              {accounts.map((account) => (
+                <li key={account.id} className="flex items-center justify-between text-sm">
+                  <div>
+                    <p className="font-medium text-slate-800 dark:text-slate-100">
+                      {account.name}
+                    </p>
+                    <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                      {account.type}
+                    </p>
+                  </div>
+                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                    {formatCurrency(account.balance, account.currency ?? netWorthCurrency)}
                   </p>
-                  <p className="text-xs uppercase tracking-wide text-slate-400 dark:text-slate-500">
-                    {account.type}
-                  </p>
-                </div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">
-                  {formatCurrency(account.balance, account.currency ?? netWorthCurrency)}
-                </p>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+              <p className="font-medium text-slate-600 dark:text-slate-200">
+                No accounts yet.
+              </p>
+              <p className="mt-1">
+                Create your first account to start tracking balances and activity.
+              </p>
+            </div>
+          )}
           <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
             <Link
               href="/accounts#add-account"
@@ -366,7 +395,7 @@ export default async function DashboardPage() {
               Add Account
             </Link>
             <Link
-              href="/transactions#new-transaction"
+              href="/transactions#new-transaction-client"
               className="inline-flex items-center justify-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               New Transaction
@@ -375,75 +404,115 @@ export default async function DashboardPage() {
         </Widget>
 
         <Widget title="Recent Transactions">
-          <ul className="flex flex-col gap-4">
-            {recentTransactions.map((transaction) => {
-              const isIncome = transaction.type === "income";
-              const amountClass = isIncome
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-rose-600 dark:text-rose-400";
-              const amountPrefix = isIncome ? "+" : "";
+          {hasTransactions ? (
+            <ul className="flex flex-col gap-4">
+              {recentTransactions.map((transaction) => {
+                const isIncome = transaction.type === "income";
+                const amountClass = isIncome
+                  ? "text-emerald-600 dark:text-emerald-400"
+                  : "text-rose-600 dark:text-rose-400";
+                const amountPrefix = isIncome ? "+" : "";
 
-              return (
-                <li key={transaction.id} className="flex items-start justify-between gap-4 text-sm">
-                  <div>
-                    <p className="font-medium text-slate-800 dark:text-slate-100">
-                      {transaction.category}
+                return (
+                  <li key={transaction.id} className="flex items-start justify-between gap-4 text-sm">
+                    <div>
+                      <p className="font-medium text-slate-800 dark:text-slate-100">
+                        {transaction.categoryName}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
+                        {(transaction.description || "No description provided")} ·{" "}
+                        {transaction.accountName ?? "Unknown account"}
+                      </p>
+                      <p className="text-xs text-slate-400 dark:text-slate-500">
+                        {transaction.date
+                          ? new Date(transaction.date).toLocaleDateString()
+                          : "—"}
+                      </p>
+                    </div>
+                    <p className={`font-semibold ${amountClass}`}>
+                      {amountPrefix}
+                      {formatCurrency(
+                        Math.abs(transaction.amount ?? 0),
+                        transaction.currency ?? netWorthCurrency
+                      )}
                     </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
-                      {transaction.description} · {transaction.accountName}
-                    </p>
-                    <p className="text-xs text-slate-400 dark:text-slate-500">
-                      {new Date(transaction.transactionDate).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <p className={`font-semibold ${amountClass}`}>
-                    {amountPrefix}
-                    {formatCurrency(
-                      Math.abs(transaction.amount),
-                      transaction.currency ?? netWorthCurrency
-                    )}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+              <div>
+                <p className="font-semibold text-slate-700 dark:text-slate-200">
+                  No transactions yet.
+                </p>
+                <p className="mt-1">
+                  Add your first transaction to populate recent activity and monthly spending.
+                </p>
+              </div>
+              <Link
+                href="/transactions#new-transaction-client"
+                className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+              >
+                Add Transaction
+              </Link>
+            </div>
+          )}
         </Widget>
 
         <Widget title="Active Loans">
-          <ul className="flex flex-col gap-4 text-sm">
-            {activeLoans.map((loan) => (
-              <li key={loan.id} className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-slate-800 dark:text-slate-100">
-                    {loan.name}
-                  </p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
-                    {loan.direction === "received" ? "Borrowed from" : "Lent to"} {loan.personName}
-                  </p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
-                    Account: {loan.accountName}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
-                    {formatCurrency(loan.amount, loan.currency ?? netWorthCurrency)}
-                  </p>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500">
-                    Since {new Date(loan.startDate).toLocaleDateString()}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {hasLoans ? (
+            <ul className="flex flex-col gap-4 text-sm">
+              {activeLoans.map((loan) => (
+                <li key={loan.id} className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-medium text-slate-800 dark:text-slate-100">
+                      {loan.name ?? loan.personName ?? "Untitled loan"}
+                    </p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                      {loan.direction === "received" ? "Borrowed from" : "Lent to"}{" "}
+                      {loan.personName ?? "Unknown party"}
+                    </p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500">
+                      Account: {loan.accountName ?? "Unassigned"}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                      {formatCurrency(loan.amount ?? 0, loan.currency ?? netWorthCurrency)}
+                    </p>
+                    <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                      {loan.startDate
+                        ? `Since ${new Date(loan.startDate).toLocaleDateString()}`
+                        : "Start date not set"}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+              <div>
+                <p className="font-semibold text-slate-700 dark:text-slate-200">
+                  No loans tracked yet.
+                </p>
+                <p className="mt-1">
+                  Add a loan record to monitor outstanding balances and due dates.
+                </p>
+              </div>
+              <Link
+                href="/loans#add-loan-form"
+                className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+              >
+                Add Loan
+              </Link>
+            </div>
+          )}
         </Widget>
       </div>
 
-      <Widget title="Monthly Spending Breakdown">
-        {spendingChartData.length === 0 ? (
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            No expenses recorded this month.
-          </p>
-        ) : (
+      {/* <Widget title="Monthly Spending Breakdown">
+        {hasSpendingData ? (
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
             <DonutChart data={spendingChartData} />
             <div className="flex-1 space-y-4">
@@ -486,8 +555,25 @@ export default async function DashboardPage() {
               </ul>
             </div>
           </div>
+        ) : (
+          <div className="flex flex-col gap-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
+            <div>
+              <p className="font-semibold text-slate-700 dark:text-slate-200">
+                Monthly breakdown unavailable.
+              </p>
+              <p className="mt-1">
+                Record transactions to see where your spending is going each month.
+              </p>
+            </div>
+            <Link
+              href="/transactions#new-transaction-client"
+              className="inline-flex w-fit items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+            >
+              Add Transaction
+            </Link>
+          </div>
         )}
-      </Widget>
+      </Widget> */}
     </div>
   );
 }

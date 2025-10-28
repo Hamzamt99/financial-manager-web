@@ -13,7 +13,7 @@ const navItems = [
   { href: "/transactions", label: "Transactions" },
   { href: "/categories", label: "Categories" },
   { href: "/loans", label: "Loans" },
-  { href: "/reports", label: "Reports" },
+  // { href: "/reports", label: "Reports" },
 ];
 
 export function Header() {
