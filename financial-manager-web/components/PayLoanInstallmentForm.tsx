@@ -15,6 +15,7 @@ type FormState = {
   loanId: string;
   accountId: string;
   amount: string;
+  paidAt: string;
 };
 
 function formatLoanLabel(loan: LoanDto, isArabic: boolean) {
@@ -33,6 +34,7 @@ export default function PayLoanInstallmentForm({ loans, accounts }: Props) {
     loanId: "",
     accountId: "",
     amount: "",
+    paidAt: "",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,13 +86,17 @@ export default function PayLoanInstallmentForm({ loans, accounts }: Props) {
 
     setLoading(true);
     try {
+      const normalizedPaidAt =
+        form.paidAt && form.paidAt.length === 16 ? `${form.paidAt}:00` : form.paidAt || undefined;
+
       await payLoanInstallment({
         loanId: form.loanId,
         accountId: form.accountId,
         amount,
+        paidAt: normalizedPaidAt,
       });
       setSuccess(isArabic ? "تم تسجيل الدفعة." : "Installment recorded.");
-      setForm((state) => ({ ...state, amount: "" }));
+      setForm((state) => ({ ...state, amount: "", paidAt: "" }));
       router.refresh();
     } catch (err: any) {
       console.error("Loan installment failed:", err);
@@ -199,6 +205,28 @@ export default function PayLoanInstallmentForm({ loans, accounts }: Props) {
           className="rounded-lg border border-slate-200 px-3 py-2 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
           required
         />
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <label
+          htmlFor="paidAt"
+          className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400"
+        >
+          {isArabic ? "تاريخ الدفع" : "Payment date"}
+        </label>
+        <input
+          id="paidAt"
+          name="paidAt"
+          value={form.paidAt}
+          onChange={onChange}
+          type="datetime-local"
+          className="rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-slate-500 dark:focus:ring-slate-700"
+        />
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {isArabic
+            ? "اترك الحقل فارغًا لتسجيل وقت الدفع الحالي."
+            : "Leave blank to record the payment with the current time."}
+        </p>
       </div>
 
       {error ? <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p> : null}
