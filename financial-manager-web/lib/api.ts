@@ -1,6 +1,6 @@
-const DEFAULT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "http://192.168.5.90:8081";
+const DEFAULT_PUBLIC_BASE_URL = process.env.NEXT_PUBLIC_API_BASE || "https://financial-production-7adf.up.railway.app";
 const DEFAULT_SERVER_BASE_URL =
-  process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE || "http://192.168.5.90:8081";
+  process.env.API_BASE_URL || process.env.NEXT_PUBLIC_API_BASE || "https://financial-production-7adf.up.railway.app";
 const AUTH_COOKIE_NAME = "fm-auth-token";
 const DEFAULT_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
